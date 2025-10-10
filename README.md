@@ -1,50 +1,27 @@
-# Welcome to your Expo app 👋
+# AcompanhamentoDC 🏛️📱
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+[![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)](https://github.com/Rafael-Dutra-create/acompanhamentoDC)
+[![React Native](https://img.shields.io/badge/React%20Native-Expo-blue)](https://reactnative.dev/)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-## Get started
+## 🌟 Descrição do Projeto
+**AcompanhamentoDC** é um aplicativo mobile desenvolvido para **advogados autônomos** acompanharem seus clientes e processos jurídicos de forma prática e organizada.  
+O sistema permite **cadastrar clientes, registrar processos, acompanhar andamentos processuais e enviar notificações**, oferecendo mais transparência e eficiência no atendimento.
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+## 🚀 Funcionalidades
+- Cadastro de clientes e processos jurídicos
+- Registro e atualização de andamentos processuais
+- Visualização rápida do status de cada processo
+- Notificações automáticas (planejado)
+- Interface intuitiva e acessível em dispositivos Android
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## 🛠 Tecnologias Utilizadas
+- **Front-end:** React Native com Expo CLI
+- **Back-end:** Node.js (API Routes do Expo)
+- **Banco de Dados:** PostgreSQL ou SQLite
+- **Hospedagem da API:** Web (Vercel, Render ou Heroku)
+- **Controle de versão:** GitHub
