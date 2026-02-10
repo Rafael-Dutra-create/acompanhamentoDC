@@ -53,8 +53,8 @@ export default class Dashboard extends Component<{}, State> {
 
                 <View style={styles.header}>
                     <Text style={styles.subtitle}>Meus Clientes</Text>
-                    <TouchableOpacity style={styles.novoBtn} onPress={() => this.handleNovoProcesso}>
-                        <Text style={styles.novoBtnText}>+ Novo Processo</Text>
+                    <TouchableOpacity style={styles.novoBtn} onPress={this.handleNovoProcesso}>
+                        <Text style={styles.novoBtnText}>Novo Processo</Text>
                     </TouchableOpacity>
                 </View>
 

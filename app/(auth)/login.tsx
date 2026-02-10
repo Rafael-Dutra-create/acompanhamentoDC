@@ -18,6 +18,7 @@ export default class Login extends Component<{}, State> {
         }
     }
 
+    // TODO - Criar a autenticação e retornar o id do cliente e talvez futuramente o do advogado.
     handleLogin = () => {
         const { email, password } = this.state;
 
@@ -31,7 +32,13 @@ export default class Login extends Component<{}, State> {
         if (email === "advogado@teste.com") {
             router.push("/advogado/dashboard");
         } else {
-            router.push("/cliente/processos");
+            router.push({
+                pathname: "/cliente/processos",
+                params:{
+                    clienteId: 1,
+                    clienteNome: "Cliente Teste"
+                }
+            });
         }
     }
 

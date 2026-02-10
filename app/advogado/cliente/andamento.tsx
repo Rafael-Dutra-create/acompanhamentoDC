@@ -264,7 +264,7 @@ class Andamento extends Component<Props, State> {
                 </View>
                 <Text style={styles.subtitle}>Histórico de Andamentos</Text>
                 <FlatList
-                    data={andamentos}
+                    data={andamentos.sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime())}
                     renderItem={this.renderAndamentoCard}
                     keyExtractor={(item) => item.id.toString()}
                     style={styles.andamentosList}
