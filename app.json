@@ -38,6 +38,20 @@
             "backgroundColor": "#000000"
           }
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "O $(PRODUCT_NAME) usa o microfone para você gravar mensagens de voz para o escritório."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O $(PRODUCT_NAME) acessa suas fotos para você enviar imagens ao escritório.",
+          "cameraPermission": "O $(PRODUCT_NAME) usa a câmera para você enviar fotos ao escritório.",
+          "microphonePermission": "O $(PRODUCT_NAME) usa o microfone para você gravar mensagens de voz para o escritório."
+        }
       ]
     ],
     "experiments": {

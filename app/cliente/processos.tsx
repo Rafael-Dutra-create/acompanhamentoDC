@@ -1,216 +1,110 @@
-import { Component } from "react";
-import { View, Text, FlatList, TouchableOpacity, StyleSheet } from "react-native";
-import { router } from "expo-router";
-import withParams from "@/src/utils/withParams";
+import {Ionicons} from "@expo/vector-icons";
+import {router} from "expo-router";
+import {StatusBar} from "expo-status-bar";
+import {Pressable, ScrollView, StyleSheet, View} from "react-native";
+import {useSafeAreaInsets} from "react-native-safe-area-context";
+import {LogoEscritorio} from "@/src/componentes/LogoEscritorio";
+import {PastaProcesso, SemProcessos} from "@/src/componentes/PastaProcesso";
+import {Coluna, Iniciais, Texto} from "@/src/componentes/ui";
+import {useSessao} from "@/src/contexto/Sessao";
+import type {Processo} from "@/src/dados/tipos";
+import {cores, marcas} from "@/src/tema";
+import {diaEMes} from "@/src/utils/datas";
 
-// Mock de dados de processos com campo de notificação
-const PROCESSOS_MOCK = [
-    { 
-        id: 1, 
-        numero: "0001234-56.2023.8.26.0001", 
-        tipo: "Cível", 
-        ultimaAtualizacao: "20/05/2024", 
-        clienteId: 1,
-        temAtualizacao: true // Notificação ativa
-    },
-    { 
-        id: 2, 
-        numero: "0009876-54.2023.8.26.0002", 
-        tipo: "Trabalhista", 
-        ultimaAtualizacao: "18/05/2024", 
-        clienteId: 1,
-        temAtualizacao: false 
-    },
-    { 
-        id: 3, 
-        numero: "0005555-44.2024.8.26.0003", 
-        tipo: "Família", 
-        ultimaAtualizacao: "22/05/2024", 
-        clienteId: 2,
-        temAtualizacao: true 
-    },
-    { 
-        id: 4, 
-        numero: "0007777-88.2022.8.26.0004", 
-        tipo: "Cível", 
-        ultimaAtualizacao: "10/04/2024", 
-        clienteId: 3,
-        temAtualizacao: false 
-    },
-    { 
-        id: 5, 
-        numero: "0001111-22.2024.8.26.0005", 
-        tipo: "Cível", 
-        ultimaAtualizacao: "25/05/2024", 
-        clienteId: 1,
-        temAtualizacao: false 
-    },
-];
-
-interface Props {
-    params: {
-        clienteId: string;
-        clienteNome: string;
-    }
-}
-
-interface State {
-    processos: any[];
-}
-
-class Processos extends Component<Props, State> {
-    constructor(props: Props) {
-        super(props);
-        this.state = {
-            processos: []
-        };
-    }
-
-    componentDidMount() {
-        const { clienteId } = this.props.params;
-        // Se não vier clienteId (ex: login direto do cliente), usa um ID fixo para teste
-        const idParaBusca = clienteId ? parseInt(clienteId, 10) : 1; 
-        
-        const processosDoCliente = PROCESSOS_MOCK.filter(p => p.clienteId === idParaBusca);
-        this.setState({ processos: processosDoCliente });
-    }
-
-    handleProcessoPress = (processoId: number) => {
-        // Marca como lido localmente antes de navegar
-        this.setState(prevState => ({
-            processos: prevState.processos.map(p => 
-                p.id === processoId ? { ...p, temAtualizacao: false } : p
-            )
-        }));
-
-        // TODO: Enviar requisição para o backend marcando que o cliente visualizou as atualizações deste processo
-
-        router.push({
-            pathname: '/cliente/andamento/andamento',
-            params: { idProcesso: processoId.toString() }
-        });
-    }
-
-    renderProcessoCard = ({ item }: { item: any }) => (
-        <TouchableOpacity style={styles.card} onPress={() => this.handleProcessoPress(item.id)}>
-            <View style={styles.cardHeader}>
-                <Text style={styles.numeroProcesso}>Processo nº: {item.numero}</Text>
-                {item.temAtualizacao && (
-                    <View style={styles.badgeContainer}>
-                        <View style={styles.badge} />
-                        <Text style={styles.badgeText}>Novo</Text>
-                    </View>
-                )}
+/** Atalho para o processo que ainda espera documentos do cliente. */
+function AvisoDocumentos({processo, cor}: {processo: Processo; cor: string}) {
+    const quantos = processo.documentos.filter((d) => d.situacao === "falta").length;
+    return (
+        <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push({pathname: "/cliente/andamento/documentos", params: {idProcesso: processo.id}})}
+            style={({pressed}) => [estilos.aviso, {opacity: pressed ? 0.8 : 1}]}
+        >
+            <View style={[estilos.avisoIcone, {backgroundColor: cor}]}>
+                <Ionicons name="mail-outline" size={24} color={cores.branco}/>
             </View>
-            <Text style={styles.tipoProcesso}>Tipo: {item.tipo}</Text>
-            <Text style={styles.ultimaAtualizacao}>Última atualização: {item.ultimaAtualizacao}</Text>
-        </TouchableOpacity>
+            <View style={{flex: 1}}>
+                <Texto tipo="forte" style={{fontSize: 17}}>{quantos === 1 ? "Falta 1 documento" : `Faltam ${quantos} documentos`}</Texto>
+                <Texto style={{fontSize: 14, lineHeight: 20}}>
+                    {processo.prazoDocumentos ? `Envie por e-mail até ${diaEMes(processo.prazoDocumentos)}` : "Envie por e-mail"}
+                </Texto>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={cores.tinta}/>
+        </Pressable>
+    );
+}
+
+export default function Processos() {
+    const {cliente, escritorios, processos, mensagens} = useSessao();
+    const {top, bottom} = useSafeAreaInsets();
+    if (!cliente) return null;
+
+    const unico = escritorios.length === 1 ? escritorios[0] : null;
+    const saudacao = `Olá, ${cliente.nome.split(" ")[0]}`;
+    const perfil = (fundo: string) => (
+        <Pressable accessibilityRole="button" accessibilityLabel="Meu perfil" onPress={() => router.push("/cliente/perfil")}>
+            <Iniciais nome={cliente.nome} fundo={fundo}/>
+        </Pressable>
     );
 
-    render() {
-        const { clienteNome } = this.props.params;
-        const { processos } = this.state;
-        const nomeExibicao = clienteNome || "Cliente";
-
-        return (
-            <View style={styles.container}>
-                <Text style={styles.title}>Processos de {nomeExibicao}</Text>
-                
-                {processos.length > 0 ? (
-                    <FlatList
-                        data={processos}
-                        renderItem={this.renderProcessoCard}
-                        keyExtractor={(item) => item.id.toString()}
-                        style={styles.list}
-                    />
-                ) : (
-                    <View style={styles.emptyContainer}>
-                        <Text style={styles.emptyText}>Nenhum processo encontrado.</Text>
-                    </View>
-                )}
-            </View>
-        );
-    }
+    return (
+        <View style={{flex: 1, backgroundColor: cores.fundo}}>
+            <StatusBar style={unico ? "light" : "dark"}/>
+            {unico ? (
+                <View style={{backgroundColor: marcas[unico.marca].cor, paddingTop: top}}>
+                    <Coluna style={estilos.topo}>
+                        <View style={estilos.linhaTopo}>
+                            <LogoEscritorio escritorio={unico}/>
+                            {perfil(marcas[unico.marca].suave)}
+                        </View>
+                        <Texto tipo="titulo" style={{color: cores.branco}}>{saudacao}</Texto>
+                    </Coluna>
+                </View>
+            ) : (
+                <View style={{paddingTop: top}}>
+                    <Coluna style={[estilos.topo, estilos.linhaTopo]}>
+                        <View style={{flex: 1}}>
+                            <Texto tipo="titulo">{saudacao}</Texto>
+                            <Texto tipo="apoio">Você é atendido por {escritorios.length} escritórios</Texto>
+                        </View>
+                        {perfil(cores.neutro)}
+                    </Coluna>
+                </View>
+            )}
+            <ScrollView contentContainerStyle={{paddingBottom: bottom + 24}}>
+                <Coluna style={estilos.lista}>
+                    {escritorios.map((escritorio) => {
+                        const doEscritorio = processos.filter((p) => p.escritorioId === escritorio.id);
+                        const {cor} = marcas[escritorio.marca];
+                        return (
+                            <View key={escritorio.id} style={{gap: 14}}>
+                                {!unico && <View style={[estilos.faixaEscritorio, {backgroundColor: cor}]}><LogoEscritorio escritorio={escritorio}/></View>}
+                                {doEscritorio.filter((p) => p.documentos.some((d) => d.situacao === "falta")).map((p) => (
+                                    <AvisoDocumentos key={p.id} processo={p} cor={cor}/>
+                                ))}
+                                {doEscritorio.map((p) => (
+                                    <PastaProcesso
+                                        key={p.id}
+                                        processo={p}
+                                        naoLidas={mensagens.filter((m) => m.processoId === p.id && m.autor === "escritorio" && !m.lida).length}
+                                        onPress={() => router.push({pathname: "/cliente/andamento/andamento", params: {idProcesso: p.id}})}
+                                    />
+                                ))}
+                                {doEscritorio.length === 0 && <SemProcessos/>}
+                            </View>
+                        );
+                    })}
+                </Coluna>
+            </ScrollView>
+        </View>
+    );
 }
 
-export default withParams(Processos);
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        padding: 20,
-        backgroundColor: "#f5f5f5"
-    },
-    title: {
-        fontSize: 22,
-        fontWeight: "bold",
-        textAlign: "center",
-        marginBottom: 20,
-        color: "#333"
-    },
-    list: {
-        flex: 1
-    },
-    card: {
-        backgroundColor: "white",
-        padding: 15,
-        borderRadius: 8,
-        marginBottom: 10,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.1,
-        shadowRadius: 3,
-        elevation: 2
-    },
-    cardHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-    },
-    numeroProcesso: {
-        fontSize: 16,
-        fontWeight: "bold",
-        color: "#333",
-        flex: 1,
-    },
-    tipoProcesso: {
-        fontSize: 14,
-        color: "#666",
-        marginTop: 5
-    },
-    ultimaAtualizacao: {
-        fontSize: 12,
-        color: "#999",
-        marginTop: 10,
-        fontStyle: 'italic'
-    },
-    emptyContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center'
-    },
-    emptyText: {
-        fontSize: 16,
-        color: '#666'
-    },
-    badgeContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#e8f5e9',
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 12,
-    },
-    badge: {
-        width: 8,
-        height: 8,
-        borderRadius: 4,
-        backgroundColor: '#4caf50',
-        marginRight: 5,
-    },
-    badgeText: {
-        fontSize: 10,
-        color: '#2e7d32',
-        fontWeight: 'bold',
-    }
+const estilos = StyleSheet.create({
+    topo: {paddingHorizontal: 20, paddingTop: 16, paddingBottom: 18, gap: 14},
+    linhaTopo: {flexDirection: "row", alignItems: "center", justifyContent: "space-between"},
+    lista: {paddingHorizontal: 20, paddingTop: 16, gap: 28},
+    aviso: {backgroundColor: cores.branco, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 14},
+    avisoIcone: {width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center"},
+    faixaEscritorio: {borderRadius: 14, paddingVertical: 12, paddingHorizontal: 16},
 });

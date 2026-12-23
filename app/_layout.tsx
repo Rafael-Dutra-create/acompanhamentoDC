@@ -1,13 +1,38 @@
-import { Stack } from "expo-router";
-import {Component} from "react";
+import {FamiljenGrotesk_700Bold} from "@expo-google-fonts/familjen-grotesk/700Bold";
+import {HankenGrotesk_400Regular} from "@expo-google-fonts/hanken-grotesk/400Regular";
+import {HankenGrotesk_500Medium} from "@expo-google-fonts/hanken-grotesk/500Medium";
+import {HankenGrotesk_600SemiBold} from "@expo-google-fonts/hanken-grotesk/600SemiBold";
+import {HankenGrotesk_700Bold} from "@expo-google-fonts/hanken-grotesk/700Bold";
+import {Lora_600SemiBold} from "@expo-google-fonts/lora/600SemiBold";
+import {useFonts} from "expo-font";
+import {Stack} from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import {useEffect} from "react";
+import {SessaoProvider} from "@/src/contexto/Sessao";
 
-export default class RootLayout extends Component {
-  render(){
-        return (
-            <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen name="/(auth)" />
-            </Stack>
-        );
-    }
+SplashScreen.preventAutoHideAsync();
+
+export default function RootLayout() {
+    const [carregou, erro] = useFonts({
+        FamiljenGrotesk_700Bold,
+        HankenGrotesk_400Regular,
+        HankenGrotesk_500Medium,
+        HankenGrotesk_600SemiBold,
+        HankenGrotesk_700Bold,
+        Lora_600SemiBold,
+    });
+    // Se a fonte falhar, o aplicativo abre com a letra do sistema.
+    const pronto = carregou || !!erro;
+
+    useEffect(() => {
+        if (pronto) SplashScreen.hideAsync();
+    }, [pronto]);
+
+    if (!pronto) return null;
+
+    return (
+        <SessaoProvider>
+            <Stack screenOptions={{headerShown: false}}/>
+        </SessaoProvider>
+    );
 }
-

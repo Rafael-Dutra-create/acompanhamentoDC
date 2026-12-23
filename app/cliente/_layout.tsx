@@ -1,9 +1,10 @@
 import {useEffect} from "react";
-import {Stack} from "expo-router";
+import {Redirect, Stack} from "expo-router";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import Constants from "expo-constants";
 import {Platform, Alert} from "react-native";
+import {useSessao} from "@/src/contexto/Sessao";
 
 // =============================
 // Handler global de notificação
@@ -142,31 +143,17 @@ function usePushNotifications() {
 // =============================
 // Layout
 // =============================
-export default function ClienteLayout() {
+function ClienteLogado() {
     usePushNotifications();
 
-    return (
-        <Stack>
-            <Stack.Screen
-                name="processos"
-                options={{headerShown: false}}
-            />
+    return <Stack screenOptions={{headerShown: false}}/>;
+}
 
-            <Stack.Screen
-                name="andamento/andamento"
-                options={{
-                    headerShown: true,
-                    title: "Andamento do Processo",
-                }}
-            />
+export default function ClienteLayout() {
+    const {cliente} = useSessao();
 
-            <Stack.Screen
-                name="andamento/duvidas"
-                options={{
-                    headerShown: true,
-                    title: "Tire suas Dúvidas",
-                }}
-            />
-        </Stack>
-    );
+    // Sem login (ou depois de sair), volta para a entrada.
+    if (!cliente) return <Redirect href="/(auth)/login"/>;
+
+    return <ClienteLogado/>;
 }
