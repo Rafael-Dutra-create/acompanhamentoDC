@@ -1,23 +1,27 @@
 import {Ionicons} from "@expo/vector-icons";
-import {router} from "expo-router";
-import {StatusBar} from "expo-status-bar";
-import {useState} from "react";
-import {KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View} from "react-native";
+import {router, useLocalSearchParams} from "expo-router";
+import {useEffect, useState} from "react";
+import {StyleSheet, Text, View} from "react-native";
 import {LogoEscritorio} from "@/src/componentes/LogoEscritorio";
-import {Botao, Cabecalho, Campo, Coluna, Rodape, Texto} from "@/src/componentes/ui";
-import {buscarClientePorEmail, buscarEscritorioPorConvite, useSessao} from "@/src/contexto/Sessao";
-import {novoCliente} from "@/src/dados/mock";
+import {TelaEntrada} from "@/src/componentes/TelaEntrada";
+import {Botao, Campo, Texto} from "@/src/componentes/ui";
+import {useSessao} from "@/src/contexto/Sessao";
+import {ErroApi, mensagemDeErro} from "@/src/servicos/api";
+import {aceitarConvite, buscarConvite, Convite, criarConta, login} from "@/src/servicos/conta";
+import type {Papel} from "@/src/dados/tipos";
+import {PAPEIS} from "@/src/servicos/equipe";
 import {cores, fontes, marcaPadrao, marcas} from "@/src/tema";
+import {useLargo} from "@/src/utils/useLargo";
 
-const VAZIO = {convite: "", nome: "", email: "", celular: "", senha: "", confirmacao: ""};
+const VAZIO = {codigo: "", nome: "", celular: "", senha: "", confirmacao: ""};
 type Dados = typeof VAZIO;
+
+/** Aceita o código ou o link inteiro do e-mail. */
+const lerCodigo = (texto: string) => /(?:^|\/)([\w-]{43})\/?$/.exec(texto.trim())?.[1];
 
 function validar(dados: Dados): Partial<Dados> {
     const erros: Partial<Dados> = {};
-    if (!buscarEscritorioPorConvite(dados.convite)) erros.convite = "Código não encontrado. Confira com o escritório.";
-    if (!dados.nome.trim()) erros.nome = "Digite seu nome completo.";
-    if (!/^\S+@\S+\.\S+$/.test(dados.email.trim())) erros.email = "Digite um e-mail válido.";
-    else if (buscarClientePorEmail(dados.email)) erros.email = "Esse e-mail já tem conta. Volte e entre.";
+    if (dados.nome.trim().length < 3) erros.nome = "Digite seu nome completo.";
     if (dados.celular.replace(/\D/g, "").length < 10) erros.celular = "Digite o celular com DDD.";
     if (dados.senha.length < 8) erros.senha = "Use pelo menos 8 caracteres.";
     if (dados.confirmacao !== dados.senha) erros.confirmacao = "As senhas não são iguais.";
@@ -26,10 +30,31 @@ function validar(dados: Dados): Partial<Dados> {
 
 export default function Register() {
     const {entrar} = useSessao();
-    const [dados, setDados] = useState(VAZIO);
+    const {convite: doLink} = useLocalSearchParams<{convite?: string}>();
+    const [dados, setDados] = useState({...VAZIO, codigo: doLink ?? ""});
     const [erros, setErros] = useState<Partial<Dados>>({});
-    const escritorio = buscarEscritorioPorConvite(dados.convite);
-    const {cor} = escritorio ? marcas[escritorio.marca] : marcaPadrao;
+    const [convite, setConvite] = useState<Convite | null>(null);
+    const [aviso, setAviso] = useState("");
+    const [ocupado, setOcupado] = useState(false);
+    const [temConta, setTemConta] = useState(false);
+    const codigo = lerCodigo(dados.codigo);
+    const {cor, suave} = convite ? marcas[convite.marca] ?? marcaPadrao : marcaPadrao;
+    const largo = useLargo();
+    // Na tela larga, a cor cheia já está ao lado.
+    const sobre = largo ? cores.tinta : cores.branco;
+
+    useEffect(() => {
+        setConvite(null);
+        if (!codigo) return;
+        let atual = true;
+        buscarConvite(codigo).then(
+            (c) => atual && setConvite(c),
+            (e) => atual && setErros((x) => ({...x, codigo: mensagemDeErro(e)})),
+        );
+        return () => {
+            atual = false;
+        };
+    }, [codigo]);
 
     const campo = (chave: keyof Dados) => ({
         value: dados[chave],
@@ -40,50 +65,100 @@ export default function Register() {
         },
     });
 
-    // TODO: Criar a conta na API, que também deve conferir o convite.
-    const handleRegister = () => {
-        const novos = validar(dados);
+    // Quem já tem conta (de outro escritório ou de uma tentativa que parou no meio) entra com a senha dela.
+    const abrirConta = async (email: string) => {
+        if (temConta) return login(email, dados.senha);
+        try {
+            return await criarConta({name: dados.nome.trim(), email, password: dados.senha, telefone: dados.celular.trim()});
+        } catch (e) {
+            if (!(e instanceof ErroApi) || e.codigo !== "email_ja_cadastrado") throw e;
+        }
+        return login(email, dados.senha);
+    };
+
+    const handleRegister = async () => {
+        const novos = temConta ? (dados.senha ? {} : {senha: "Digite sua senha."}) as Partial<Dados> : validar(dados);
+        if (!convite) novos.codigo = erros.codigo ?? "Cole o código ou o link que veio no e-mail.";
         setErros(novos);
-        if (Object.keys(novos).length > 0 || !escritorio) return;
-        entrar(novoCliente({nome: dados.nome.trim(), email: dados.email.trim(), celular: dados.celular.trim()}, escritorio.id));
-        router.replace("/cliente/processos");
+        if (Object.keys(novos).length > 0 || !convite || !codigo) return;
+        setAviso("");
+        setOcupado(true);
+        try {
+            const tokens = await abrirConta(convite.email);
+            await aceitarConvite(codigo, tokens.token);
+            await entrar(tokens);
+            router.replace(convite.papel ? "/advogado" : "/cliente/processos");
+        } catch (e) {
+            if (e instanceof ErroApi && e.codigo === "credenciais_invalidas") {
+                setErros({senha: temConta ? "Senha incorreta." : "Esse e-mail já tem conta. Digite a senha dessa conta."});
+                setTemConta(true);
+            } else setAviso(mensagemDeErro(e));
+            setOcupado(false);
+        }
     };
 
     return (
-        <KeyboardAvoidingView style={{flex: 1, backgroundColor: cores.fundo}} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-            <StatusBar style="dark"/>
-            <Cabecalho titulo="Criar conta" aoVoltarSemHistorico={() => router.replace("/(auth)/login")}/>
-            <ScrollView style={{flex: 1}} keyboardShouldPersistTaps="handled">
-                <Coluna style={estilos.formulario}>
-                    <View style={[estilos.convite, {backgroundColor: cor}]}>
-                        <Campo rotulo="Código do convite" corRotulo={cores.branco} placeholder="AB-1234" autoCapitalize="characters" autoCorrect={false} style={estilos.codigo} {...campo("convite")} erro={undefined}/>
-                        {escritorio ? (
-                            <View style={estilos.confirmado}>
-                                <Ionicons name="checkmark" size={26} color={cores.branco}/>
-                                <LogoEscritorio escritorio={escritorio}/>
-                            </View>
-                        ) : (
-                            <Texto accessibilityLiveRegion="polite" style={{color: cores.branco, fontSize: 15}}>
-                                {erros.convite ?? "O escritório envia este código para você."}
-                            </Texto>
-                        )}
+        <TelaEntrada
+            titulo={temConta ? "Aceitar convite" : "Criar conta"}
+            lado={convite?.papel
+                ? {titulo: convite.escritorio, apoio: "Convidou você para a equipe.", extra: <Text style={estilos.papel}>Seu papel: {PAPEIS[convite.papel as Papel]?.nome}</Text>}
+                : {
+                    titulo: "Acompanhe seu processo",
+                    apoio: "O escritório cadastra seus processos. Eles aparecem assim que você entrar.",
+                    logo: convite && <LogoEscritorio escritorio={{nome: convite.escritorio, logo: convite.logo}}/>,
+                }}
+            cor={cor}
+            irParaEntrar={() => router.replace("/(auth)/login")}
+            rodape={(
+                <>
+                    {!!aviso && <Texto accessibilityLiveRegion="polite" style={{color: cores.erro}}>{aviso}</Texto>}
+                    <Botao titulo={ocupado ? "Aguarde…" : temConta ? "Entrar e aceitar" : "Criar conta"} cor={cor} disabled={ocupado} onPress={handleRegister}/>
+                </>
+            )}
+        >
+            <View style={[estilos.convite, {backgroundColor: largo ? suave : cor}]}>
+                <Campo rotulo="Código do convite" corRotulo={sobre} placeholder="Cole o código ou o link" autoCapitalize="none" autoCorrect={false} {...campo("codigo")} erro={undefined}/>
+                {convite ? (
+                    <View style={estilos.confirmado}>
+                        <Ionicons name="checkmark" size={26} color={sobre}/>
+                        {largo ? <Texto tipo="forte">Convite de {convite.escritorio}</Texto> : <LogoEscritorio escritorio={{nome: convite.escritorio, logo: convite.logo}}/>}
                     </View>
-                    <Campo rotulo="Nome completo" autoComplete="name" {...campo("nome")}/>
-                    <Campo rotulo="E-mail" placeholder="voce@email.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" {...campo("email")}/>
-                    <Campo rotulo="Celular" placeholder="(21) 95555-0100" keyboardType="phone-pad" autoComplete="tel" {...campo("celular")}/>
-                    <Campo rotulo="Crie uma senha" placeholder="Pelo menos 8 caracteres" secureTextEntry autoComplete="new-password" {...campo("senha")}/>
-                    <Campo rotulo="Repita a senha" secureTextEntry autoComplete="new-password" {...campo("confirmacao")}/>
-                    <Texto tipo="apoio">O escritório cadastra seus processos. Eles aparecem assim que você entrar.</Texto>
-                </Coluna>
-            </ScrollView>
-            <Rodape><Botao titulo="Criar conta" cor={cor} onPress={handleRegister}/></Rodape>
-        </KeyboardAvoidingView>
+                ) : (
+                    <Texto accessibilityLiveRegion="polite" style={{color: sobre, fontSize: 15}}>
+                        {erros.codigo ?? "O convite chega por e-mail, enviado pelo escritório."}
+                    </Texto>
+                )}
+                {!largo && !!convite?.papel && <Texto style={{color: sobre}}>Seu papel: {PAPEIS[convite.papel as Papel]?.nome}</Texto>}
+            </View>
+            {!temConta && <Campo rotulo="Nome completo" autoComplete="name" {...campo("nome")}/>}
+            {convite && (
+                <View>
+                    <Texto tipo="apoio">Seu e-mail de acesso</Texto>
+                    <Texto tipo="forte">{convite.email}</Texto>
+                </View>
+            )}
+            {!temConta && <Campo rotulo="Celular" placeholder="(21) 95555-0100" keyboardType="phone-pad" autoComplete="tel" {...campo("celular")}/>}
+            <Campo
+                rotulo={temConta ? "Sua senha" : "Crie uma senha"} placeholder={temConta ? undefined : "Pelo menos 8 caracteres"}
+                secureTextEntry autoComplete={temConta ? "current-password" : "new-password"} {...campo("senha")}
+            />
+            {!temConta && <Campo rotulo="Repita a senha" secureTextEntry autoComplete="new-password" {...campo("confirmacao")}/>}
+            {convite && (
+                <Botao
+                    titulo={temConta ? "Ainda não tenho conta" : "Já tenho conta"} variante="contorno" cor={cor}
+                    onPress={() => {
+                        setTemConta(!temConta);
+                        setErros({});
+                    }}
+                />
+            )}
+            {!largo && !convite?.papel && <Texto tipo="apoio">O escritório cadastra seus processos. Eles aparecem assim que você entrar.</Texto>}
+        </TelaEntrada>
     );
 }
 
 const estilos = StyleSheet.create({
-    formulario: {paddingHorizontal: 24, paddingTop: 6, paddingBottom: 24, gap: 14},
+    papel: {alignSelf: "flex-start", overflow: "hidden", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: cores.branco, fontFamily: fontes.semi, fontSize: 16, color: cores.tinta},
     convite: {borderRadius: 16, padding: 16, gap: 10},
-    codigo: {fontFamily: fontes.titulo, fontSize: 24, minHeight: 54},
     confirmado: {flexDirection: "row", alignItems: "center", gap: 12},
 });
