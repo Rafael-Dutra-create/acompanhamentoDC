@@ -2,7 +2,8 @@ import {Ionicons} from "@expo/vector-icons";
 import {Pressable, StyleSheet, Text, View} from "react-native";
 import type {Processo} from "@/src/dados/tipos";
 import {areas, cores, fontes} from "@/src/tema";
-import {dataCompleta, diaEMes} from "@/src/utils/datas";
+import {diaEMes, horaCurta} from "@/src/utils/datas";
+import {faltam} from "@/src/utils/texto";
 import {Icone, Texto} from "./ui";
 
 function Faixa({icone, texto}: {icone: Icone; texto: string}) {
@@ -17,22 +18,23 @@ function Faixa({icone, texto}: {icone: Icone; texto: string}) {
 
 /** Cada processo é uma pasta: a cor diz a área e a faixa branca diz o próximo passo. */
 export function PastaProcesso({processo, naoLidas, onPress}: {processo: Processo; naoLidas: number; onPress: () => void}) {
-    const {nome, cor} = areas[processo.area];
-    const {compromisso, concluidoEm} = processo;
-    const falta = processo.documentos.some((d) => d.situacao === "falta");
+    const {cor} = areas[processo.area];
+    const {compromisso} = processo;
     return (
         <Pressable accessibilityRole="button" onPress={onPress} style={({pressed}) => ({opacity: pressed ? 0.85 : 1})}>
             <View style={[estilos.aba, {backgroundColor: cor}]}>
-                <Text style={estilos.area}>{nome}</Text>
+                <Text style={estilos.area}>{processo.areaNome}</Text>
             </View>
             <View style={[estilos.corpo, {backgroundColor: cor}]}>
                 <View>
                     <Text style={estilos.titulo}>{processo.titulo}</Text>
-                    <Text style={estilos.numero}>{concluidoEm ? `Concluído em ${dataCompleta(concluidoEm)}` : processo.numero}</Text>
+                    <Text style={estilos.numero}>{processo.numero}</Text>
                 </View>
-                {!concluidoEm && (compromisso
-                    ? <Faixa icone="calendar-outline" texto={`Audiência em ${diaEMes(compromisso.data)}, às ${compromisso.hora}`}/>
-                    : <Faixa icone={falta ? "mail-outline" : "checkmark"} texto={processo.situacao}/>)}
+                {compromisso
+                    ? <Faixa icone="calendar-outline" texto={`${compromisso.titulo} em ${diaEMes(compromisso.data)}, às ${horaCurta(compromisso.hora)}`}/>
+                    : <Faixa icone="folder-open-outline" texto={processo.situacao}/>}
+                {processo.documentosPendentes > 0 && <Faixa icone="document-outline" texto={faltam(processo.documentosPendentes)}/>}
+                {processo.novidade && <Faixa icone="sparkles-outline" texto="Novo andamento"/>}
                 {naoLidas > 0 && <Faixa icone="chatbox-outline" texto={naoLidas === 1 ? "Nova mensagem do escritório" : `${naoLidas} novas mensagens do escritório`}/>}
             </View>
         </Pressable>

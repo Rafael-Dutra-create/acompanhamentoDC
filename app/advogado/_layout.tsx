@@ -1,15 +1,20 @@
-import {Component} from "react";
-import {Stack} from "expo-router";
+import {Redirect} from "expo-router";
+import {EsperaSessao} from "@/src/componentes/EsperaSessao";
+import {IrParaEntrar} from "@/src/componentes/IrParaEntrar";
+import {MenuDoEscritorio, TelasComMenu} from "@/src/componentes/MenuLateral";
+import {usePush} from "@/src/componentes/usePush";
+import {useSessao} from "@/src/contexto/Sessao";
 
-export default class AdvogadoLayout extends Component{
-    render(){
-        return(
-            <Stack>
-                <Stack.Screen name="dashboard" options={{headerShown: false}}/>
-                <Stack.Screen name="cliente/andamento" options={{headerShown: true, title: "Andamento"}}/>
-                <Stack.Screen name="cliente/processos" options={{headerShown: true, title: "Processos"}}/>
-                <Stack.Screen name="processos/novo" options={{headerShown: true, title: "Novo Processo"}}/>
-            </Stack>
-        )
-    }
+function EquipeLogada() {
+    usePush();
+    return <TelasComMenu menu={<MenuDoEscritorio/>}/>;
+}
+
+export default function AdvogadoLayout() {
+    const {estado, daEquipe, saiu} = useSessao();
+    if (estado === "carregando" || estado === "falhou") return <EsperaSessao/>;
+    if (estado === "fora") return <IrParaEntrar saiu={saiu}/>;
+    if (!daEquipe) return <Redirect href="/cliente/processos"/>;
+
+    return <EquipeLogada/>;
 }

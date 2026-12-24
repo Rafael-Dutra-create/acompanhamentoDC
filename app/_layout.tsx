@@ -8,6 +8,8 @@ import {useFonts} from "expo-font";
 import {Stack} from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import {useEffect} from "react";
+import {ConversasProvider} from "@/src/contexto/Conversas";
+import {EquipeProvider} from "@/src/contexto/Equipe";
 import {SessaoProvider} from "@/src/contexto/Sessao";
 
 SplashScreen.preventAutoHideAsync();
@@ -32,7 +34,11 @@ export default function RootLayout() {
 
     return (
         <SessaoProvider>
-            <Stack screenOptions={{headerShown: false}}/>
+            <EquipeProvider>
+                <ConversasProvider>
+                    <Stack screenOptions={{headerShown: false}}/>
+                </ConversasProvider>
+            </EquipeProvider>
         </SessaoProvider>
     );
 }

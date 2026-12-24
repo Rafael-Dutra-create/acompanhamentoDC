@@ -1,9 +1,10 @@
+import {Redirect} from "expo-router";
+import {EsperaSessao} from "@/src/componentes/EsperaSessao";
+import {useSessao} from "@/src/contexto/Sessao";
 
-import { Component } from 'react';
-import { Redirect } from 'expo-router';
-
-export default class Index extends Component {
-    render() {
-        return <Redirect href="/(auth)/login" />;
-    }
+export default function Index() {
+    const {estado, escritorios, daEquipe} = useSessao();
+    if (estado === "carregando" || estado === "falhou") return <EsperaSessao/>;
+    if (estado === "fora") return <Redirect href="/(auth)/login"/>;
+    return <Redirect href={daEquipe && escritorios.length === 0 ? "/advogado" : "/cliente/processos"}/>;
 }
