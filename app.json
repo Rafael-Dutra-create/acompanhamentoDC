@@ -52,7 +52,8 @@
           "cameraPermission": "O $(PRODUCT_NAME) usa a câmera para você enviar fotos ao escritório.",
           "microphonePermission": "O $(PRODUCT_NAME) usa o microfone para você gravar mensagens de voz para o escritório."
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,
