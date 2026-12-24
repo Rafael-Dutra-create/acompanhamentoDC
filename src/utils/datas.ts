@@ -32,10 +32,29 @@ export function hora(iso: string): string {
     return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
+/** "14h" ou "14h30", a partir de HH:MM. */
+export const horaCurta = (hhmm: string) => `${Number(hhmm.slice(0, 2))}h${hhmm.slice(3) === "00" ? "" : hhmm.slice(3)}`;
+
+/** AAAA-MM-DD HH:MM. O formato sueco já vem nessa ordem. */
+export const agoraEmSaoPaulo = () => new Date().toLocaleString("sv-SE", {timeZone: "America/Sao_Paulo"}).slice(0, 16);
+
 /** Data local (AAAA-MM-DD) de um instante ISO. */
 export function diaLocal(iso: string): string {
     const d = new Date(iso);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** AAAA-MM-DD para DD/MM/AAAA. */
+export const paraCampo = (data: string) => data.slice(0, 10).split("-").reverse().join("/");
+
+/** DD/MM/AAAA para AAAA-MM-DD, ou null se a data não existir. */
+export function lerCampo(texto: string): string | null {
+    const partes = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(texto.trim());
+    if (!partes) return null;
+    const [, d, m, a] = partes.map(Number);
+    const data = new Date(a, m - 1, d);
+    if (data.getMonth() !== m - 1 || data.getDate() !== d) return null;
+    return `${partes[3]}-${partes[2].padStart(2, "0")}-${partes[1].padStart(2, "0")}`;
 }
 
 export function duracao(segundos: number): string {

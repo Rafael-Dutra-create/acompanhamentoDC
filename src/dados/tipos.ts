@@ -3,22 +3,36 @@ import type {AreaId, MarcaId} from "@/src/tema";
 export interface Escritorio {
     id: number;
     nome: string;
-    nomeCurto: string;
-    /** Linha menor sob o nome, no logo. */
-    complemento?: string;
     marca: MarcaId;
-    logoSerifado?: boolean;
-    emailDocumentos: string | null;
+    /** Endereço da imagem. Nulo quando o escritório não enviou uma. */
+    logo: string | null;
+    /** Falso quando o escritório está fora do ar. Os processos dele não aparecem. */
+    liberado: boolean;
+    /** Cadastro da pessoa neste escritório. */
+    clienteId: number;
+    telefone: string | null;
     horario: string | null;
-    codigoConvite: string;
 }
 
-export interface Cliente {
+export type Papel = "admin" | "advogado" | "assistente";
+
+/** Escritório em que a pessoa trabalha. */
+export interface VinculoEquipe {
+    id: number;
+    nome: string;
+    marca: MarcaId;
+    /** Endereço da imagem. Nulo quando o escritório não enviou uma. */
+    logo: string | null;
+    papel: Papel;
+    /** Falso quando a assinatura não permite novos clientes, processos e convites. */
+    podeCadastrar: boolean;
+}
+
+export interface Usuario {
     id: number;
     nome: string;
     email: string;
-    celular: string;
-    escritorioIds: number[];
+    celular: string | null;
 }
 
 export interface Andamento {
@@ -29,57 +43,44 @@ export interface Andamento {
     explicacao: string;
 }
 
+/** Audiência, perícia ou reunião. Dia e hora de São Paulo: não converter para o fuso do aparelho. */
 export interface Compromisso {
+    id: number;
     /** AAAA-MM-DD */
     data: string;
+    /** HH:MM */
     hora: string;
     titulo: string;
-    orientacao: string;
-}
-
-/** falta: o cliente precisa enviar. enviado: aguarda conferência. recebido: o escritório confirmou. */
-export type SituacaoDocumento = "falta" | "enviado" | "recebido";
-
-export interface Documento {
-    id: number;
-    nome: string;
-    situacao: SituacaoDocumento;
+    orientacao: string | null;
 }
 
 export interface Processo {
     id: number;
-    clienteId: number;
     escritorioId: number;
     numero: string;
+    /** Define a cor da pasta. */
     area: AreaId;
+    /** Como o escritório escreveu. */
+    areaNome: string;
     titulo: string;
     responsavel: string;
-    /** Posição em ETAPAS. */
-    etapa: number;
-    /** AAAA-MM-DD, só quando já terminou. */
-    concluidoEm?: string;
-    /** O que o cliente precisa saber quando não há compromisso marcado. */
     situacao: string;
+    /** O que o escritório quer que o cliente saiba sobre o caso. */
+    descricao: string | null;
+    /** Há andamento que o cliente ainda não viu. */
+    novidade: boolean;
+    /** Quantos documentos o cliente ainda precisa enviar. Só vem para o cliente. */
+    documentosPendentes: number;
+    /** Só quando o escritório escolheu mostrar. */
+    etapa?: EtapaId;
+    /** O próximo, se houver. */
     compromisso?: Compromisso;
-    prazoDocumentos?: string;
-    documentos: Documento[];
-    andamentos: Andamento[];
 }
 
-export const ETAPAS = ["Início", "Audiência", "Sentença", "Fim"] as const;
-
-export interface Mensagem {
-    id: string;
-    processoId: number;
-    autor: "cliente" | "escritorio";
-    tipo: "texto" | "foto" | "audio" | "pedido";
-    texto?: string;
-    /** Endereço local ou remoto da foto ou do áudio. */
-    uri?: string;
-    /** Duração do áudio, em segundos. */
-    duracao?: number;
-    /** Data e hora em ISO. */
-    enviadaEm: string;
-    lida: boolean;
-    envio?: "enviando" | "erro";
-}
+export const ETAPAS = [
+    {id: "inicio", nome: "Início"},
+    {id: "audiencia", nome: "Audiência"},
+    {id: "sentenca", nome: "Sentença"},
+    {id: "fim", nome: "Fim"},
+] as const;
+export type EtapaId = typeof ETAPAS[number]["id"];
