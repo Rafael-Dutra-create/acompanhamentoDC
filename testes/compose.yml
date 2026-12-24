@@ -1,0 +1,100 @@
+# Ambiente descartável dos testes. Não divide nada com o de desenvolvimento.
+# Use "npm run teste", que monta, roda e desmonta.
+name: acdc-testes
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_PASSWORD: teste}
+    tmpfs: [/var/lib/postgresql/data] # some no fim
+    healthcheck:
+      # Pelo endereço, e não pelo socket: só responde depois que o banco reiniciou de vez.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  migrar:
+    build: ${API_DIR:-../../../acompanhamentoDC-api}
+    image: acdc-testes-api
+    entrypoint: ["./migrate", "-path", "internal/migrations", "-database", "postgres://postgres:teste@db:5432/postgres?sslmode=disable", "up"]
+    depends_on:
+      db: {condition: service_healthy}
+
+  falsos:
+    image: node:22-alpine
+    init: true
+    command: ["node", "/falsos.mjs"]
+    environment: &chaves
+      ASAAS_API_KEY: chave-simulada
+      ASAAS_WEBHOOK_TOKEN: token-de-teste-com-mais-de-32-caracteres
+    volumes: ["./falsos.mjs:/falsos.mjs:ro"]
+    networks:
+      default: {aliases: [api]} # a API mora na rede deste container
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9000/saude"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  api:
+    image: acdc-testes-api
+    network_mode: service:falsos
+    environment:
+      <<: *chaves
+      APP_ENV: development
+      SERVER_PORT: "8080"
+      DATABASE_URL: postgres://postgres:teste@db:5432/postgres?sslmode=disable
+      JWT_SECRET: segredo-usado-somente-nos-testes-0123456789
+      APP_URL: http://localhost:8081
+      CORS_ORIGINS: http://localhost:8081
+      # Cada teste se apresenta com um IP, para não dividir o limite de tentativas.
+      PROXIES_CONFIAVEIS: 0.0.0.0/0
+      ARQUIVOS_DIR: /tmp/arquivos
+      ASAAS_API_URL: http://localhost:9000
+      EXPO_PUSH_URL: http://localhost:9000/push
+      SMTP_HOST: localhost
+      SMTP_PORT: "2525"
+      SMTP_USER: teste
+      SMTP_PASS: teste
+    depends_on:
+      falsos: {condition: service_healthy}
+      migrar: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/v1/health"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  telas:
+    build:
+      context: ..
+      dockerfile: testes/Dockerfile
+    image: acdc-testes-telas
+    init: true
+    shm_size: 1gb
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: teste
+    volumes: ["./resultado:/app/testes/resultado"]
+    depends_on:
+      api: {condition: service_healthy}
+
+  testes-api:
+    image: golang:1.26-alpine
+    working_dir: /api
+    command: ["go", "test", "./...", "-v", "-count=1"]
+    environment:
+      CGO_ENABLED: "0"
+      TEST_DATABASE_URL: postgres://postgres:teste@db:5432/postgres?sslmode=disable
+    volumes:
+      - ${API_DIR:-../../../acompanhamentoDC-api}:/api:ro
+      - go-pacotes:/go/pkg/mod
+      - go-cache:/root/.cache/go-build
+    depends_on:
+      db: {condition: service_healthy}
+
+volumes: # só para a próxima vez começar mais rápido
+  go-pacotes:
+  go-cache:

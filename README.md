@@ -25,3 +25,18 @@ O sistema permite **cadastrar clientes, registrar processos, acompanhar andament
 - **Banco de Dados:** PostgreSQL ou SQLite
 - **Hospedagem da API:** Web (Vercel, Render ou Heroku)
 - **Controle de versão:** GitHub
+
+## 🧪 Testes
+
+```bash
+npm run teste                     # tudo: código, API e telas
+npm run teste -- telas            # só as telas
+npm run teste -- telas conversa   # só as telas de um arquivo
+npm run teste -- api              # só a API
+```
+
+Precisa do Docker e do projeto da API em `../../acompanhamentoDC-api` (ou na pasta indicada em `API_DIR`).
+
+Os testes sobem um banco e uma API só para eles e apagam tudo no fim. O Asaas, o e-mail e o push são simulados: nada é cobrado nem enviado. Teste pulado conta como falha.
+
+O resultado fica em `testes/resultado`. Quando uma tela falha, abra `testes/resultado/relatorio/index.html` para ver a imagem e o passo a passo.
