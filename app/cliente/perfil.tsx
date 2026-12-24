@@ -1,20 +1,64 @@
+import {router} from "expo-router";
 import {StatusBar} from "expo-status-bar";
-import {ScrollView, StyleSheet, Switch, View} from "react-native";
+import {ScrollView, StyleSheet, View} from "react-native";
+import {Colunas, Pagina, Secao} from "@/src/componentes/largas";
+import {LogoEscritorio} from "@/src/componentes/LogoEscritorio";
 import {irParaProcessos} from "@/src/componentes/NaoEncontrado";
+import {PreferenciasAvisos} from "@/src/componentes/PreferenciasAvisos";
 import {Botao, Cabecalho, Cartao, Coluna, Iniciais, Rodape, Texto} from "@/src/componentes/ui";
-import {Avisos, useSessao} from "@/src/contexto/Sessao";
+import {useSessao} from "@/src/contexto/Sessao";
+import type {Escritorio} from "@/src/dados/tipos";
 import {cores, marcaPadrao, marcas} from "@/src/tema";
+import {useLargo} from "@/src/utils/useLargo";
 
-const AVISOS: {id: keyof Avisos; nome: string; apoio: string}[] = [
-    {id: "andamentos", nome: "Andamentos", apoio: "Quando o processo muda"},
-    {id: "mensagens", nome: "Mensagens", apoio: "Quando o escritório responde"},
-    {id: "audiencias", nome: "Audiências", apoio: "Um dia antes e no dia"},
-];
+function Contato({escritorio: {telefone, horario}}: {escritorio: Escritorio}) {
+    return (
+        <>
+            {!!telefone && <View><Texto tipo="apoio">Telefone</Texto><Texto selectable tipo="forte">{telefone}</Texto></View>}
+            {!!horario && <View><Texto tipo="apoio">Horário de atendimento</Texto><Texto tipo="forte">{horario}</Texto></View>}
+        </>
+    );
+}
 
 export default function Perfil() {
-    const {cliente, escritorios, avisos, trocarAviso, sair} = useSessao();
-    if (!cliente) return null;
+    const {usuario, escritorios, sair} = useSessao();
+    const largo = useLargo();
+    if (!usuario) return null;
     const marca = escritorios.length === 1 ? marcas[escritorios[0].marca] : marcaPadrao;
+
+    const pessoa = (
+        <View style={estilos.linha}>
+            <Iniciais nome={usuario.nome} fundo={marca.suave}/>
+            <View style={{flex: 1}}>
+                <Texto tipo="subtitulo" style={{fontSize: 24, lineHeight: 29}}>{usuario.nome}</Texto>
+                <Texto tipo="apoio">{usuario.email}</Texto>
+                {!!usuario.celular && <Texto tipo="apoio">{usuario.celular}</Texto>}
+            </View>
+        </View>
+    );
+
+    if (largo) {
+        return (
+            <Pagina titulo="Meu perfil" apoio="Sua conta e quem cuida dos seus processos">
+                <Colunas
+                    lado={escritorios.length > 0 && (
+                        <Secao titulo={escritorios.length === 1 ? "Meu escritório" : "Meus escritórios"}>
+                            {escritorios.map((e) => (
+                                <View key={e.id} style={{gap: 12}}>
+                                    <View style={[estilos.escritorio, {backgroundColor: marcas[e.marca].cor}]}><LogoEscritorio escritorio={e}/></View>
+                                    <Contato escritorio={e}/>
+                                </View>
+                            ))}
+                            <Botao compacto titulo="Conversar" icone="chatbox-outline" variante="contorno" cor={marca.cor} onPress={() => router.push("/cliente/conversa")}/>
+                        </Secao>
+                    )}
+                >
+                    <Secao>{pessoa}</Secao>
+                    <PreferenciasAvisos cor={marca.cor}/>
+                </Colunas>
+            </Pagina>
+        );
+    }
 
     return (
         <View style={{flex: 1, backgroundColor: cores.fundo}}>
@@ -22,52 +66,23 @@ export default function Perfil() {
             <Cabecalho titulo="Meu perfil" aoVoltarSemHistorico={irParaProcessos}/>
             <ScrollView style={{flex: 1}}>
                 <Coluna style={estilos.conteudo}>
-                    <View style={estilos.linha}>
-                        <Iniciais nome={cliente.nome} fundo={marca.suave}/>
-                        <View style={{flex: 1}}>
-                            <Texto tipo="subtitulo" style={{fontSize: 24, lineHeight: 29}}>{cliente.nome}</Texto>
-                            <Texto tipo="apoio">{cliente.celular}</Texto>
-                        </View>
-                    </View>
-                    {/* TODO: Salvar as preferências na API, que é quem dispara as notificações. */}
-                    <Cartao>
-                        <Texto tipo="subtitulo">Quero ser avisado de</Texto>
-                        {AVISOS.map(({id, nome, apoio}) => (
-                            <View key={id} style={[estilos.linha, {minHeight: 58}]}>
-                                <View style={{flex: 1}}>
-                                    <Texto tipo="forte">{nome}</Texto>
-                                    <Texto tipo="apoio">{apoio}</Texto>
-                                </View>
-                                <Switch
-                                    accessibilityLabel={nome}
-                                    value={avisos[id]}
-                                    onValueChange={() => trocarAviso(id)}
-                                    trackColor={{true: marca.cor, false: cores.bordaCampo}}
-                                    thumbColor={cores.branco}
-                                    {...{activeThumbColor: cores.branco}}
-                                />
-                            </View>
-                        ))}
-                    </Cartao>
+                    {pessoa}
+                    <PreferenciasAvisos cor={marca.cor}/>
                     {escritorios.map((e) => (
                         <Cartao key={e.id} style={{gap: 12}}>
                             <Texto tipo="subtitulo">{e.nome}</Texto>
-                            {[["E-mail para documentos", e.emailDocumentos], ["Horário de atendimento", e.horario]].map(([rotulo, valor]) => !!valor && (
-                                <View key={rotulo}>
-                                    <Texto tipo="apoio">{rotulo}</Texto>
-                                    <Texto selectable>{valor}</Texto>
-                                </View>
-                            ))}
+                            <Contato escritorio={e}/>
                         </Cartao>
                     ))}
                 </Coluna>
             </ScrollView>
-            <Rodape><Botao titulo="Sair" variante="contorno" cor={marca.cor} onPress={sair}/></Rodape>
+            <Rodape><Botao titulo="Sair" variante="contorno" cor={marca.cor} onPress={() => void sair()}/></Rodape>
         </View>
     );
 }
 
 const estilos = StyleSheet.create({
     conteudo: {paddingHorizontal: 20, paddingTop: 6, paddingBottom: 20, gap: 18},
+    escritorio: {borderRadius: 14, paddingHorizontal: 18, paddingVertical: 16},
     linha: {flexDirection: "row", alignItems: "center", gap: 14},
 });
