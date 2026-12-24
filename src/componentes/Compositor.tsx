@@ -2,16 +2,17 @@ import {Ionicons} from "@expo/vector-icons";
 import {RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState} from "expo-audio";
 import * as ImagePicker from "expo-image-picker";
 import {useRef, useState} from "react";
-import {Pressable, StyleSheet, Text, TextInput, View} from "react-native";
-import type {Mensagem} from "@/src/dados/tipos";
+import {NativeSyntheticEvent, Platform, Pressable, StyleSheet, Text, TextInput, TextInputKeyPressEventData, View} from "react-native";
+import type {NovaMensagem} from "@/src/servicos/conversas";
 import {cores, fontes, Marca} from "@/src/tema";
 import {avisar} from "@/src/utils/avisar";
 import {duracao} from "@/src/utils/datas";
+import {useLargo} from "@/src/utils/useLargo";
 import {BotaoIcone, Icone, Rodape, Texto} from "./ui";
 
 interface Props {
     marca: Marca;
-    enviar: (nova: Pick<Mensagem, "tipo" | "texto" | "uri" | "duracao">) => void;
+    enviar: (nova: NovaMensagem) => void;
     abrirDocumentos?: () => void;
 }
 
@@ -31,6 +32,15 @@ export function Compositor({marca, enviar, abrirDocumentos}: Props) {
         setTexto("");
     };
 
+    // No computador, Enter envia e Shift+Enter pula linha. No teclado do celular, Enter só pula linha.
+    const enterEnvia = useLargo() && Platform.OS === "web";
+    const aoTeclar = (e: NativeSyntheticEvent<TextInputKeyPressEventData>) => {
+        const tecla = e.nativeEvent as unknown as KeyboardEvent;
+        if (tecla.key !== "Enter" || tecla.shiftKey || tecla.isComposing) return;
+        e.preventDefault();
+        enviarTexto();
+    };
+
     const enviarFoto = async (origem: "camera" | "galeria") => {
         try {
             if (origem === "camera") {
@@ -40,13 +50,18 @@ export function Compositor({marca, enviar, abrirDocumentos}: Props) {
                     return;
                 }
             }
-            const opcoes: ImagePicker.ImagePickerOptions = {mediaTypes: ["images"], quality: 0.7};
+            const opcoes: ImagePicker.ImagePickerOptions = {
+                mediaTypes: ["images"],
+                quality: 0.7,
+                // A API não aceita o formato HEIC do iPhone.
+                preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+            };
             const resultado = origem === "camera"
                 ? await ImagePicker.launchCameraAsync(opcoes)
                 : await ImagePicker.launchImageLibraryAsync(opcoes);
             if (resultado.canceled) return;
             setMenu(false);
-            enviar({tipo: "foto", uri: resultado.assets[0].uri});
+            enviar({tipo: "imagem", uri: resultado.assets[0].uri});
         } catch {
             avisar("Foto", "Não conseguimos abrir a foto. Tente de novo.");
         }
@@ -127,7 +142,7 @@ export function Compositor({marca, enviar, abrirDocumentos}: Props) {
             )}
             <View style={[estilos.linha, {alignItems: "flex-end"}]}>
                 <BotaoIcone icone={menu ? "close" : "add"} rotulo={menu ? "Fechar opções" : "Enviar foto ou arquivo"} tamanho={48} fundo={cores.fundo} onPress={() => setMenu(!menu)}/>
-                <TextInput accessibilityLabel="Mensagem" placeholder="Escreva sua mensagem" placeholderTextColor={cores.cinza} value={texto} onChangeText={setTexto} multiline style={estilos.campo}/>
+                <TextInput accessibilityLabel="Mensagem" placeholder="Escreva sua mensagem" placeholderTextColor={cores.cinza} value={texto} onChangeText={setTexto} onKeyPress={enterEnvia ? aoTeclar : undefined} multiline maxLength={5000} style={estilos.campo}/>
                 {texto.trim()
                     ? <BotaoIcone icone="send" rotulo="Enviar" tamanho={48} fundo={marca.cor} cor={cores.branco} onPress={enviarTexto}/>
                     : <BotaoIcone icone="mic-outline" rotulo="Gravar áudio" tamanho={48} fundo={marca.cor} cor={cores.branco} onPress={comecarGravacao}/>}
