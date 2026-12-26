@@ -156,6 +156,14 @@ export async function novoMembro(e: Escritorio, papel: "admin" | "advogado" | "a
     return conta;
 }
 
+/** Conta que administra o sistema inteiro. Só um comando no servidor dá essa permissão, então o teste faz igual, no banco. */
+export async function novaAdministracao(): Promise<Conta> {
+    const email = novoEmail("sistema");
+    const conta = await novaConta("Sônia Reis", email);
+    await sql(`UPDATE users SET admin_plataforma = TRUE WHERE email = '${email}'`);
+    return {email, nome: "Sônia Reis", token: conta.token, refresh_token: conta.refresh_token};
+}
+
 export const novoProcesso = (e: Escritorio, clienteId: number, titulo = "Reclamação trabalhista"): Promise<{id: number}> =>
     api("POST", `/escritorios/${e.id}/processos`, e.token, {titulo, area: "Trabalhista", cliente_ids: [clienteId]});
 

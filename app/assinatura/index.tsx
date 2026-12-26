@@ -1,7 +1,7 @@
 import {router, useFocusEffect} from "expo-router";
 import {useCallback, useState} from "react";
 import {Linking, Pressable, StyleSheet, Text, View} from "react-native";
-import {SeloAssinatura} from "@/src/componentes/assinatura";
+import {COBRANCAS, FORMAS, SeloAssinatura, TIPOS} from "@/src/componentes/assinatura";
 import {Secao, Tabela} from "@/src/componentes/largas";
 import {TelaAssinatura} from "@/src/componentes/TelaAssinatura";
 import {Botao, Cartao, Texto} from "@/src/componentes/ui";
@@ -11,13 +11,6 @@ import {Assinatura, cancelarAssinatura, Cobranca, horaDeRenovar, listarCobrancas
 import {cores, fontes} from "@/src/tema";
 import {dataCompleta, diaLocal} from "@/src/utils/datas";
 import {useLargo} from "@/src/utils/useLargo";
-
-const COBRANCAS: Record<Cobranca["situacao"], string> = {
-    pendente: "A pagar", em_analise: "Em análise", paga: "Paga", atrasada: "Atrasada",
-    estornada: "Estornada", contestada: "Contestada", removida: "Cancelada",
-};
-const TIPOS: Record<Cobranca["tipo"], string> = {mensalidade: "Mensalidade", troca: "Mudança para o", anual: "Plano anual"};
-const FORMAS = {pix: "Pix", boleto: "Boleto", cartao: "Cartão", outro: "Outra forma"};
 
 const dia = (iso: string) => dataCompleta(diaLocal(iso));
 

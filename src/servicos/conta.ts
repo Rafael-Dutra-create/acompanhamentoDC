@@ -109,7 +109,7 @@ export async function chamarLogado<T>(metodo: string, rota: string, corpo?: unkn
 /** Para o que não passa por chamarLogado: fotos, áudios e o tempo real. */
 export const tokenAtual = () => tokens?.token;
 
-interface Pagina<T> {
+export interface Pagina<T> {
     itens: T[];
     proximo_cursor: string | null;
 }
@@ -178,6 +178,8 @@ export interface Conta {
     /** Escritórios em que a pessoa trabalha. */
     equipe: VinculoEquipe[];
     daEquipe: boolean;
+    /** Administra o sistema inteiro. Essa conta é separada: não trabalha em escritório nem é cliente de um. */
+    daAdministracao: boolean;
 }
 
 interface Me {
@@ -194,8 +196,21 @@ interface Me {
 
 const lerMarca = (marca: string): MarcaId => (marca in marcas ? marca as MarcaId : "rubi");
 
+/** A conta não diz se é da administração: quem não é recebe 403. */
+async function administraSistema(): Promise<boolean> {
+    try {
+        await chamarLogado("GET", "/plataforma/resumo");
+        return true;
+    } catch (e) {
+        if (e instanceof ErroApi && e.status === 403) return false;
+        throw e;
+    }
+}
+
 export async function buscarConta(): Promise<Conta> {
     const me = await chamarLogado<Me>("GET", "/me");
+    // Só pergunta por quem não tem outro lugar para ir.
+    const daAdministracao = me.escritorios.length === 0 && me.clientes.length === 0 && await administraSistema();
     return {
         usuario: {id: me.id, nome: me.name, email: me.email, celular: me.telefone || null},
         escritorios: me.clientes.map((c) => ({
@@ -212,5 +227,6 @@ export async function buscarConta(): Promise<Conta> {
             id: e.escritorio_id, nome: e.nome, marca: lerMarca(e.marca), logo: lerLogo(e.logo), papel: e.papel, podeCadastrar: e.pode_cadastrar,
         })),
         daEquipe: me.escritorios.length > 0,
+        daAdministracao,
     };
 }

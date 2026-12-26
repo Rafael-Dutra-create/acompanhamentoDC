@@ -2,7 +2,7 @@ import {Href, Redirect, useGlobalSearchParams, usePathname} from "expo-router";
 import {useState} from "react";
 
 /** Só telas de dentro, para um link de fora não levar a pessoa a outro lugar. */
-const DA_EQUIPE = /^\/(advogado|assinatura)(\/|\?|$)/;
+const DA_EQUIPE = /^\/(advogado|assinatura|sistema)(\/|\?|$)/;
 const DO_CLIENTE = /^\/cliente(\/|\?|$)/;
 
 /** Para onde ir depois de entrar, e de que lado fica. */

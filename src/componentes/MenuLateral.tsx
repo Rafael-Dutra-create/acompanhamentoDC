@@ -37,8 +37,14 @@ const DO_CLIENTE: Item[] = [
     {titulo: "Meu perfil", icone: "person-outline", rota: "/cliente/perfil", telas: ["perfil"]},
 ];
 
+const DO_SISTEMA: Item[] = [
+    {titulo: "Início", icone: "home-outline", rota: "/sistema", telas: ["sistema"]},
+    {titulo: "Escritórios", icone: "business-outline", rota: "/sistema/escritorios", telas: ["escritorios", "escritorio"]},
+    {titulo: "Contas", icone: "people-outline", rota: "/sistema/contas", telas: ["contas"]},
+];
+
 /** Telas que ficam sempre abertas embaixo das outras. */
-const RAIZES = ["/advogado", "/advogado/clientes", "/advogado/escritorio", "/cliente/processos"];
+const RAIZES = ["/advogado", "/advogado/clientes", "/advogado/escritorio", "/cliente/processos", "/sistema", "/sistema/escritorios", "/sistema/contas"];
 
 /** A parte do endereço que diz em que tela a pessoa está. */
 function telaDe(caminho: string): string {
@@ -109,6 +115,9 @@ export function MenuDoCliente() {
     const naoLidas = conversas.filter((c) => escritorios.some((e) => e.clienteId === c.cliente_id)).reduce((soma, c) => soma + c.nao_lidas, 0);
     return <Menu itens={DO_CLIENTE} escritorio={unico ?? {nome: "Acompanhamento DC", logo: null}} cor={unico ? marcas[unico.marca].cor : marcaPadrao.cor} papel="Cliente" naoLidas={naoLidas}/>;
 }
+
+export const MenuDoSistema = () =>
+    <Menu itens={DO_SISTEMA} escritorio={{nome: "Acompanhamento DC", logo: null}} cor={marcaPadrao.cor} papel="Administração do sistema" naoLidas={0}/>;
 
 /** Telas de uma área, com o menu ao lado quando a janela é larga. */
 export function TelasComMenu({menu}: {menu: ReactNode}) {

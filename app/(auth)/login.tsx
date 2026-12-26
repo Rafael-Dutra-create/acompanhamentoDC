@@ -40,8 +40,10 @@ export default function Login() {
         setErro("");
         setOcupado(true);
         try {
-            const {escritorios, daEquipe} = await entrar(await login(email, senha));
-            if (perfil === "escritorio" && !daEquipe) {
+            const {escritorios, daEquipe, daAdministracao} = await entrar(await login(email, senha));
+            if (daAdministracao) {
+                router.replace(destino && String(destino.rota).startsWith("/sistema") ? destino.rota : "/sistema");
+            } else if (perfil === "escritorio" && !daEquipe) {
                 await sair();
                 setErro("Esta conta não é da equipe de um escritório. Escolha \"Sou cliente\".");
             } else if (perfil === "cliente" && daEquipe && escritorios.length === 0) {

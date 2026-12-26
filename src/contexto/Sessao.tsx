@@ -119,6 +119,7 @@ export function SessaoProvider({children}: {children: ReactNode}) {
         escritorios: conta?.escritorios ?? [],
         equipe: conta?.equipe ?? [],
         daEquipe: conta?.daEquipe ?? false,
+        daAdministracao: conta?.daAdministracao ?? false,
         processos, saiu,
         abrir, entrar, sair, atualizar, atualizarProcessos, marcarVisto,
     }), [estado, conta, processos, saiu, abrir, entrar, sair, atualizar, atualizarProcessos, marcarVisto]);

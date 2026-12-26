@@ -14,7 +14,7 @@ export default function AdvogadoLayout() {
     const {estado, daEquipe, saiu} = useSessao();
     if (estado === "carregando" || estado === "falhou") return <EsperaSessao/>;
     if (estado === "fora") return <IrParaEntrar saiu={saiu}/>;
-    if (!daEquipe) return <Redirect href="/cliente/processos"/>;
+    if (!daEquipe) return <Redirect href="/"/>;
 
     return <EquipeLogada/>;
 }
