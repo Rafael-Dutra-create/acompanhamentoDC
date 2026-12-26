@@ -200,3 +200,13 @@ test("no computador, o plano é escolhido e confirmado na mesma tela", async ({p
     await botao(page, "Ir para o pagamento").click();
     await expect(page).toHaveURL(/pagamento/);
 });
+
+test("no computador, o botão Sair aparece com nome no menu e encerra a sessão", async ({page}) => {
+    await abrirComo(page, await novoEscritorio(), "/advogado");
+    await expect(titulo(page, "Olá, Ana")).toBeVisible();
+    await expect(page.getByText("Sair", {exact: true})).toBeVisible();
+    await botao(page, "Sair").click();
+    await expect(titulo(page, "Entrar")).toBeVisible();
+    await page.goto("/advogado");
+    await expect(titulo(page, "Entrar")).toBeVisible();
+});

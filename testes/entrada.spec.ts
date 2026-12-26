@@ -137,3 +137,17 @@ test("duas abas abertas não derrubam a sessão uma da outra quando o acesso ven
         await expect(aba.getByText("Bruno Alves")).toBeVisible();
     }
 });
+
+test("no celular, o botão Sair está na primeira tela do escritório e do cliente", async ({page}) => {
+    const e = await novoEscritorio();
+    const cliente = await novoCliente(e);
+    for (const [conta, rota, ola] of [[e, "/advogado", "Olá, Ana"], [cliente, "/cliente/processos", "Olá, Bruno"]] as const) {
+        await abrirComo(page, conta, rota);
+        await expect(titulo(page, ola)).toBeVisible();
+        await expect(page.getByText("Sair", {exact: true})).toBeInViewport();
+        await botao(page, "Sair").click();
+        await expect(titulo(page, "Seu processo, sem juridiquês")).toBeVisible();
+        await page.goto(rota);
+        await expect(titulo(page, "Seu processo, sem juridiquês")).toBeVisible();
+    }
+});

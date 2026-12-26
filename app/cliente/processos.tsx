@@ -3,6 +3,7 @@ import {StatusBar} from "expo-status-bar";
 import {useState} from "react";
 import {Pressable, RefreshControl, ScrollView, StyleSheet, View} from "react-native";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
+import {BotaoSair} from "@/src/componentes/BotaoSair";
 import {LinhaConversa} from "@/src/componentes/LinhaConversa";
 import {Pagina, Secao} from "@/src/componentes/largas";
 import {LogoEscritorio} from "@/src/componentes/LogoEscritorio";
@@ -118,17 +119,23 @@ export default function Processos() {
                             <LogoEscritorio escritorio={unico}/>
                             {perfil(marcas[unico.marca].cor, marcas[unico.marca].suave)}
                         </View>
-                        <Texto tipo="titulo" style={{color: cores.branco}}>{saudacao}</Texto>
+                        <View style={estilos.linhaTopo}>
+                            <Texto tipo="titulo" style={{flex: 1, color: cores.branco}}>{saudacao}</Texto>
+                            <BotaoSair cor={cores.branco}/>
+                        </View>
                     </Coluna>
                 </View>
             ) : (
                 <View style={{paddingTop: top}}>
-                    <Coluna style={[estilos.topo, estilos.linhaTopo]}>
-                        <View style={{flex: 1}}>
-                            <Texto tipo="titulo">{saudacao}</Texto>
-                            <Texto tipo="apoio">{escritorios.length > 0 ? `Você é atendido por ${escritorios.length} escritórios` : "Falta ligar sua conta a um escritório"}</Texto>
+                    <Coluna style={estilos.topo}>
+                        <View style={estilos.linhaTopo}>
+                            <Texto tipo="titulo" style={{flex: 1}}>{saudacao}</Texto>
+                            {perfil(marcaPadrao.cor, cores.neutro)}
                         </View>
-                        {perfil(marcaPadrao.cor, cores.neutro)}
+                        <View style={estilos.linhaTopo}>
+                            <Texto tipo="apoio" style={{flex: 1}}>{escritorios.length > 0 ? `Você é atendido por ${escritorios.length} escritórios` : "Falta ligar sua conta a um escritório"}</Texto>
+                            <BotaoSair cor={marcaPadrao.cor}/>
+                        </View>
                     </Coluna>
                 </View>
             )}
@@ -143,7 +150,7 @@ export default function Processos() {
 
 const estilos = StyleSheet.create({
     topo: {paddingHorizontal: 20, paddingTop: 16, paddingBottom: 18, gap: 14},
-    linhaTopo: {flexDirection: "row", alignItems: "center", justifyContent: "space-between"},
+    linhaTopo: {flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12},
     lista: {paddingHorizontal: 20, paddingTop: 16, gap: 28},
     grade: {flexDirection: "row", flexWrap: "wrap", gap: 20},
     pasta: {width: "31.5%", minWidth: 290, flexGrow: 1, maxWidth: 430},

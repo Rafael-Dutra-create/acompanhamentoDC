@@ -5,6 +5,7 @@ import {useCallback} from "react";
 import {Pressable, ScrollView, StyleSheet, View} from "react-native";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {FaltaEnviar, ParaConferir, ProximasDatas, useAgendaEDocumentos} from "@/src/componentes/AgendaEDocumentos";
+import {BotaoSair} from "@/src/componentes/BotaoSair";
 import {AvisoAssinatura, Espera, Linha} from "@/src/componentes/equipe";
 import {Colunas, Pagina, Secao} from "@/src/componentes/largas";
 import {LinhaConversa} from "@/src/componentes/LinhaConversa";
@@ -168,7 +169,10 @@ export default function Inicio() {
                     <Texto tipo="titulo" style={{color: cores.branco}}>
                         {frase}
                     </Texto>
-                    <Texto style={{color: cores.branco}}>{escritorio.nome}</Texto>
+                    <View style={estilos.linhaTopo}>
+                        <Texto style={{flex: 1, color: cores.branco}}>{escritorio.nome}</Texto>
+                        <BotaoSair cor={cores.branco}/>
+                    </View>
                 </Coluna>
             </View>
             <ScrollView>
@@ -189,7 +193,7 @@ export default function Inicio() {
 
 const estilos = StyleSheet.create({
     topo: {paddingHorizontal: 20, paddingTop: 20, paddingBottom: 20, gap: 4},
-    linhaTopo: {flexDirection: "row", alignItems: "center", justifyContent: "space-between"},
+    linhaTopo: {flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12},
     conteudo: {paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24, gap: 20},
     conversa: {flexDirection: "row", alignItems: "center", gap: 14, minHeight: 70, paddingVertical: 10, borderTopWidth: 1, borderTopColor: cores.linha},
     secao: {gap: 10},

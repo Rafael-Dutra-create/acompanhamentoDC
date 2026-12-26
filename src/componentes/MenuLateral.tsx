@@ -11,7 +11,7 @@ import {PAPEIS} from "@/src/servicos/equipe";
 import {cores, fontes, marcaPadrao, marcas} from "@/src/tema";
 import {useLargo} from "@/src/utils/useLargo";
 import {LogoEscritorio} from "./LogoEscritorio";
-import {BotaoIcone, Icone, Lugar} from "./ui";
+import {Icone, Lugar} from "./ui";
 
 interface Item {
     titulo: string;
@@ -80,11 +80,14 @@ function Menu({itens, escritorio, cor, papel, naoLidas}: {itens: Item[]; escrito
                 })}
             </ScrollView>
             <View style={estilos.pessoa}>
-                <View style={{flex: 1}}>
+                <View style={{paddingLeft: 14}}>
                     <Text numberOfLines={1} style={[estilos.itemTexto, {flex: undefined, color: cores.branco}]}>{usuario?.nome}</Text>
                     <Text style={estilos.papel}>{papel}</Text>
                 </View>
-                <BotaoIcone icone="log-out-outline" rotulo="Sair" cor={cores.branco} onPress={() => void sair()}/>
+                <Pressable accessibilityRole="button" accessibilityLabel="Sair" onPress={() => void sair()} style={({pressed}) => [estilos.item, pressed && {opacity: 0.7}]}>
+                    <Ionicons name="log-out-outline" size={21} color={cores.branco}/>
+                    <Text style={[estilos.itemTexto, {color: cores.branco}]}>Sair</Text>
+                </Pressable>
             </View>
         </View>
     );
@@ -128,6 +131,6 @@ const estilos = StyleSheet.create({
     item: {minHeight: 48, borderRadius: 12, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 12},
     itemTexto: {flex: 1, fontFamily: fontes.semi, fontSize: 16, lineHeight: 22},
     numero: {overflow: "hidden", minWidth: 24, borderRadius: 12, paddingHorizontal: 6, textAlign: "center", backgroundColor: "#F4CB74", fontFamily: fontes.forte, fontSize: 13, lineHeight: 24, color: cores.tinta},
-    pessoa: {flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: "rgba(255, 255, 255, 0.35)"},
+    pessoa: {gap: 6, paddingTop: 12, borderTopWidth: 1, borderTopColor: "rgba(255, 255, 255, 0.35)"},
     papel: {fontFamily: fontes.normal, fontSize: 14, lineHeight: 19, color: cores.branco},
 });
