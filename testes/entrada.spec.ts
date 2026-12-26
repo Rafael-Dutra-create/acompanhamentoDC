@@ -111,3 +111,29 @@ test("sem o servidor, a tela avisa e volta a funcionar ao tentar de novo", async
     await botao(page, "Tentar de novo").click();
     await expect(page.getByText("Bruno Alves")).toBeVisible();
 });
+
+test("duas abas abertas não derrubam a sessão uma da outra quando o acesso vence", async ({page, context}) => {
+    const e = await novoEscritorio();
+    await novoCliente(e);
+    const outra = await context.newPage();
+    const abas = [page, outra];
+    await abrirComo(page, e, "/advogado");
+    await outra.goto("/advogado");
+    for (const aba of abas) await expect(titulo(aba, /Olá, Ana/)).toBeVisible();
+
+    let renovacoes = 0;
+    context.on("request", (r) => {
+        if (r.method() === "POST" && r.url().endsWith("/auth/refresh")) renovacoes++;
+    });
+    // O acesso vence nas duas, uma depois da outra: a segunda ainda tem na memória o que a primeira já trocou.
+    for (const aba of abas) {
+        await aba.route("**/escritorios/*/clientes*", (rota) => rota.fulfill({status: 401, headers: {"access-control-allow-origin": "*"}, json: {error: "sessão expirada"}}), {times: 1});
+        await aba.getByRole("tab", {name: /Clientes/}).click();
+        await expect(aba.getByText("Bruno Alves")).toBeVisible();
+    }
+    expect(renovacoes).toBe(1);
+    for (const aba of abas) {
+        await aba.reload();
+        await expect(aba.getByText("Bruno Alves")).toBeVisible();
+    }
+});

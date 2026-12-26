@@ -43,12 +43,40 @@ export async function lerTokens(): Promise<boolean> {
     return tokens !== null;
 }
 
+/** A parte do meio do token, com a pessoa e a sessão. A validade fica de fora, porque muda a cada renovação. */
+function donoDe({token}: Tokens): string {
+    try {
+        const {exp: _exp, iat: _iat, nbf: _nbf, jti: _jti, ...dono} = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+        return JSON.stringify(dono);
+    } catch {
+        return token;
+    }
+}
+
+const guardadosNoNavegador = (): Tokens | null => JSON.parse(localStorage.getItem(CHAVE) ?? "null");
+
+/** As abas do navegador dividem a mesma sessão: uma renova por vez, e as outras aproveitam. */
+async function pedirRenovacao(usados: Tokens): Promise<Tokens> {
+    const pedir = () => chamarApi<Tokens>("POST", "/auth/refresh", {corpo: {refresh_token: usados.refresh_token}});
+    if (!naWeb) return pedir();
+    const pedirSePreciso = async () => {
+        const guardados = guardadosNoNavegador();
+        if (guardados && guardados.refresh_token !== usados.refresh_token && donoDe(guardados) === donoDe(usados)) return guardados;
+        const novos = await pedir();
+        // Guarda antes de soltar a trava, para a próxima aba já encontrar.
+        if (tokens === usados) await guardarTokens(novos);
+        return novos;
+    };
+    // Fora de https, o navegador não oferece a trava.
+    return navigator.locks ? navigator.locks.request(CHAVE, pedirSePreciso) : pedirSePreciso();
+}
+
 // Cada renovação invalida o refresh token anterior. Chamadas simultâneas precisam dividir a mesma.
 function renovar(usados: Tokens): Promise<Tokens> {
     if (tokens && tokens !== usados) return Promise.resolve(tokens);
     renovando ??= (async () => {
         try {
-            const novos = await chamarApi<Tokens>("POST", "/auth/refresh", {corpo: {refresh_token: usados.refresh_token}});
+            const novos = await pedirRenovacao(usados);
             // Se a pessoa saiu nesse meio-tempo, não volta a guardar.
             if (tokens === usados) await guardarTokens(novos);
             return novos;

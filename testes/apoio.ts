@@ -163,7 +163,8 @@ export const novoProcesso = (e: Escritorio, clienteId: number, titulo = "Reclama
 
 /** Abre uma tela já com a sessão da pessoa, sem passar pelo login. */
 export async function abrirComo(page: Page, conta: Conta, rota: string) {
-    await page.goto("/login");
+    // Um arquivo do site, sem as telas: elas poderiam ler e renovar a sessão no meio da troca.
+    await page.goto("/favicon.ico");
     await page.evaluate((s) => localStorage.setItem("acompanhamentodc.sessao", s), JSON.stringify({token: conta.token, refresh_token: conta.refresh_token}));
     await page.goto(rota);
 }
