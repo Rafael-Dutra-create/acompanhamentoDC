@@ -3,9 +3,10 @@ import {StatusBar} from "expo-status-bar";
 import {ScrollView, StyleSheet, View} from "react-native";
 import {Colunas, Pagina, Secao} from "@/src/componentes/largas";
 import {LogoEscritorio} from "@/src/componentes/LogoEscritorio";
+import {MeusDados} from "@/src/componentes/MeusDados";
 import {irParaProcessos} from "@/src/componentes/NaoEncontrado";
 import {PreferenciasAvisos} from "@/src/componentes/PreferenciasAvisos";
-import {Botao, Cabecalho, Cartao, Coluna, Iniciais, Rodape, Texto} from "@/src/componentes/ui";
+import {Botao, Cabecalho, Cartao, Coluna, Rodape, Texto} from "@/src/componentes/ui";
 import {useSessao} from "@/src/contexto/Sessao";
 import type {Escritorio} from "@/src/dados/tipos";
 import {cores, marcaPadrao, marcas} from "@/src/tema";
@@ -26,16 +27,7 @@ export default function Perfil() {
     if (!usuario) return null;
     const marca = escritorios.length === 1 ? marcas[escritorios[0].marca] : marcaPadrao;
 
-    const pessoa = (
-        <View style={estilos.linha}>
-            <Iniciais nome={usuario.nome} fundo={marca.suave}/>
-            <View style={{flex: 1}}>
-                <Texto tipo="subtitulo" style={{fontSize: 24, lineHeight: 29}}>{usuario.nome}</Texto>
-                <Texto tipo="apoio">{usuario.email}</Texto>
-                {!!usuario.celular && <Texto tipo="apoio">{usuario.celular}</Texto>}
-            </View>
-        </View>
-    );
+    const pessoa = <MeusDados cor={marca.cor} suave={marca.suave}/>;
 
     if (largo) {
         return (
@@ -53,7 +45,7 @@ export default function Perfil() {
                         </Secao>
                     )}
                 >
-                    <Secao>{pessoa}</Secao>
+                    {pessoa}
                     <PreferenciasAvisos cor={marca.cor}/>
                 </Colunas>
             </Pagina>
@@ -84,5 +76,4 @@ export default function Perfil() {
 const estilos = StyleSheet.create({
     conteudo: {paddingHorizontal: 20, paddingTop: 6, paddingBottom: 20, gap: 18},
     escritorio: {borderRadius: 14, paddingHorizontal: 18, paddingVertical: 16},
-    linha: {flexDirection: "row", alignItems: "center", gap: 14},
 });

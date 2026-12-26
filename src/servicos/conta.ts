@@ -146,6 +146,9 @@ export async function sairDaConta(): Promise<void> {
     await guardarTokens(null);
 }
 
+/** Celular vazio apaga o que estava salvo. */
+export const mudarMeusDados = (dados: {name: string; telefone: string}) => chamarLogado<void>("PATCH", "/me", dados);
+
 export const salvarPushToken = (token: string, plataforma: "android" | "ios") =>
     chamarLogado<void>("PUT", "/me/push-token", {token, plataforma});
 

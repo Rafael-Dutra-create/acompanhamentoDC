@@ -5,6 +5,7 @@ import {ScrollView, StyleSheet, TextInputProps, View} from "react-native";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {Espera, Linha, Opcoes} from "@/src/componentes/equipe";
 import {EscritorioLargo} from "@/src/componentes/EscritorioLargo";
+import {MeusDados} from "@/src/componentes/MeusDados";
 import {Botao, Campo, Cartao, Coluna, Iniciais, Texto} from "@/src/componentes/ui";
 import {useEquipe} from "@/src/contexto/Equipe";
 import {useSessao} from "@/src/contexto/Sessao";
@@ -15,9 +16,10 @@ import {useDados} from "@/src/utils/useDados";
 import {useLargo} from "@/src/utils/useLargo";
 
 /** Um dado do escritório, que o administrador troca ali mesmo. */
-function Dado({escritorioId, chave, rotulo, atual, cor, podeMudar, salvar: rotuloSalvar, problema, ...campo}: {
-    escritorioId: number; chave: "email_documentos" | "horario_atendimento"; rotulo: string; atual: string; cor: string; podeMudar: boolean; salvar: string;
+function Dado({escritorioId, chave, rotulo, atual, cor, podeMudar, salvar: rotuloSalvar, problema, aoSalvar, ...campo}: {
+    escritorioId: number; chave: "nome" | "telefone" | "email_documentos" | "horario_atendimento"; rotulo: string; atual: string; cor: string; podeMudar: boolean; salvar: string;
     problema?: (valor: string) => string;
+    aoSalvar?: () => Promise<void>;
 } & Pick<TextInputProps, "keyboardType" | "autoCapitalize" | "placeholder" | "maxLength">) {
     const [valor, setValor] = useState(atual);
     const [salvo, setSalvo] = useState(atual);
@@ -33,6 +35,8 @@ function Dado({escritorioId, chave, rotulo, atual, cor, podeMudar, salvar: rotul
             await mudarEscritorio(escritorioId, {[chave]: novo});
             setValor(novo);
             setSalvo(novo);
+            // Já está salvo: uma falha aqui só atrasa a troca no resto da tela.
+            await aoSalvar?.().catch(() => undefined);
         } catch (e) {
             setErro(mensagemDeErro(e));
         }
@@ -58,7 +62,7 @@ function Dado({escritorioId, chave, rotulo, atual, cor, podeMudar, salvar: rotul
 }
 
 function Estreito() {
-    const {equipe, escritorios: comoCliente, sair} = useSessao();
+    const {equipe, escritorios: comoCliente, sair, atualizar} = useSessao();
     const {escritorio, trocar} = useEquipe();
     const {top} = useSafeAreaInsets();
     const {cor, suave} = marcas[escritorio.marca];
@@ -81,6 +85,18 @@ function Estreito() {
                     {!atual || erro ? <Espera erro={erro} recarregar={recarregar}/> : null}
                     {atual && (
                         <View key={atual.id} style={[estilos.dados, {backgroundColor: areas.trabalhista.cor}]}>
+                            {admin && (
+                                <Dado
+                                    escritorioId={atual.id} chave="nome" rotulo="Nome do escritório" salvar="Salvar nome" aoSalvar={atualizar}
+                                    atual={atual.dados.nome} cor={cor} podeMudar maxLength={255}
+                                    problema={(nome) => (nome.length < 3 ? "Digite o nome do escritório." : "")}
+                                />
+                            )}
+                            <Dado
+                                escritorioId={atual.id} chave="telefone" rotulo="Telefone" salvar="Salvar telefone"
+                                atual={atual.dados.telefone ?? ""} cor={cor} podeMudar={admin} keyboardType="phone-pad" maxLength={20}
+                                problema={(telefone) => (telefone.replace(/\D/g, "").length < 10 ? "Digite o telefone com DDD." : "")}
+                            />
                             <Dado
                                 escritorioId={atual.id} chave="email_documentos" rotulo="E-mail que recebe os documentos" salvar="Salvar e-mail"
                                 atual={atual.dados.email_documentos} cor={cor} podeMudar={admin} keyboardType="email-address" autoCapitalize="none"
@@ -112,6 +128,7 @@ function Estreito() {
                             {admin && <Botao compacto titulo="Gerenciar equipe" variante="contorno" cor={cor} onPress={() => router.push("/advogado/equipe")}/>}
                         </Cartao>
                     )}
+                    <MeusDados cor={cor} suave={suave}/>
                     {comoCliente.length > 0 && <Botao titulo="Ver meus processos como cliente" variante="contorno" cor={cor} onPress={() => router.replace("/cliente/processos")}/>}
                     <Botao titulo="Sair" variante="contorno" cor={cor} onPress={() => void sair()}/>
                 </Coluna>
