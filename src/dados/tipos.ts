@@ -32,6 +32,8 @@ export interface Usuario {
     id: number;
     nome: string;
     email: string;
+    /** E-mail novo, à espera do código de confirmação. */
+    emailPendente: string | null;
     celular: string | null;
 }
 

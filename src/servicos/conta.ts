@@ -149,6 +149,14 @@ export async function sairDaConta(): Promise<void> {
 /** Celular vazio apaga o que estava salvo. */
 export const mudarMeusDados = (dados: {name: string; telefone: string}) => chamarLogado<void>("PATCH", "/me", dados);
 
+/** Encerra a sessão dos outros aparelhos. Esta continua. */
+export const trocarSenha = (senha_atual: string, senha_nova: string) => chamarLogado<void>("PUT", "/me/senha", {senha_atual, senha_nova});
+
+/** Manda um código ao e-mail novo. O da conta só muda depois de confirmar. */
+export const pedirTrocaDeEmail = (email: string, senha_atual: string) => chamarLogado<void>("POST", "/me/email", {email, senha_atual});
+export const confirmarEmail = (codigo: string) => chamarLogado<void>("POST", "/me/email/confirmar", {codigo});
+export const desistirDoEmail = () => chamarLogado<void>("DELETE", "/me/email");
+
 export const salvarPushToken = (token: string, plataforma: "android" | "ios") =>
     chamarLogado<void>("PUT", "/me/push-token", {token, plataforma});
 
@@ -186,6 +194,7 @@ interface Me {
     id: number;
     name: string;
     email: string;
+    email_pendente?: string | null;
     telefone: string | null;
     escritorios: {escritorio_id: number; nome: string; marca: string; logo?: string | null; papel: Papel; pode_cadastrar: boolean}[];
     clientes: {
@@ -212,7 +221,7 @@ export async function buscarConta(): Promise<Conta> {
     // Só pergunta por quem não tem outro lugar para ir.
     const daAdministracao = me.escritorios.length === 0 && me.clientes.length === 0 && await administraSistema();
     return {
-        usuario: {id: me.id, nome: me.name, email: me.email, celular: me.telefone || null},
+        usuario: {id: me.id, nome: me.name, email: me.email, emailPendente: me.email_pendente || null, celular: me.telefone || null},
         escritorios: me.clientes.map((c) => ({
             id: c.escritorio_id,
             clienteId: c.cliente_id,

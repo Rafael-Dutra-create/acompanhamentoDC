@@ -2,6 +2,7 @@ import {router} from "expo-router";
 import {useCallback} from "react";
 import {StyleSheet, View} from "react-native";
 import {BotaoSair} from "@/src/componentes/BotaoSair";
+import {EmailESenha} from "@/src/componentes/EmailESenha";
 import {Espera, Linha} from "@/src/componentes/equipe";
 import {Secao} from "@/src/componentes/largas";
 import {prazoDe, TelaSistema} from "@/src/componentes/sistema";
@@ -53,6 +54,7 @@ export default function InicioDoSistema() {
                     {!!dados.atrasados.proximo_cursor && <Texto tipo="apoio">Há mais. Veja todos em Escritórios.</Texto>}
                 </Secao>
             )}
+            <EmailESenha cor={marcaPadrao.cor}/>
         </TelaSistema>
     );
 }

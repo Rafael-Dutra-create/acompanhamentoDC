@@ -5,6 +5,7 @@ import {ScrollView, StyleSheet, TextInputProps, View} from "react-native";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {Espera, Linha, Opcoes} from "@/src/componentes/equipe";
 import {EscritorioLargo} from "@/src/componentes/EscritorioLargo";
+import {EmailESenha} from "@/src/componentes/EmailESenha";
 import {MeusDados} from "@/src/componentes/MeusDados";
 import {Botao, Campo, Cartao, Coluna, Iniciais, Texto} from "@/src/componentes/ui";
 import {useEquipe} from "@/src/contexto/Equipe";
@@ -129,6 +130,7 @@ function Estreito() {
                         </Cartao>
                     )}
                     <MeusDados cor={cor} suave={suave}/>
+                    <EmailESenha cor={cor}/>
                     {comoCliente.length > 0 && <Botao titulo="Ver meus processos como cliente" variante="contorno" cor={cor} onPress={() => router.replace("/cliente/processos")}/>}
                     <Botao titulo="Sair" variante="contorno" cor={cor} onPress={() => void sair()}/>
                 </Coluna>

@@ -3,6 +3,7 @@ import {StatusBar} from "expo-status-bar";
 import {ScrollView, StyleSheet, View} from "react-native";
 import {Colunas, Pagina, Secao} from "@/src/componentes/largas";
 import {LogoEscritorio} from "@/src/componentes/LogoEscritorio";
+import {EmailESenha} from "@/src/componentes/EmailESenha";
 import {MeusDados} from "@/src/componentes/MeusDados";
 import {irParaProcessos} from "@/src/componentes/NaoEncontrado";
 import {PreferenciasAvisos} from "@/src/componentes/PreferenciasAvisos";
@@ -27,7 +28,7 @@ export default function Perfil() {
     if (!usuario) return null;
     const marca = escritorios.length === 1 ? marcas[escritorios[0].marca] : marcaPadrao;
 
-    const pessoa = <MeusDados cor={marca.cor} suave={marca.suave}/>;
+    const pessoa = <><MeusDados cor={marca.cor} suave={marca.suave}/><EmailESenha cor={marca.cor}/></>;
 
     if (largo) {
         return (

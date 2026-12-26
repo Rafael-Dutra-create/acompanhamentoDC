@@ -12,6 +12,7 @@ import {SeloAssinatura} from "./assinatura";
 import {Erro, Espera, Opcoes} from "./equipe";
 import {Colunas, Pagina, Par, Secao, Tabela} from "./largas";
 import {LogoEscritorio} from "./LogoEscritorio";
+import {EmailESenha} from "./EmailESenha";
 import {MeusDados} from "./MeusDados";
 import {Botao, Campo, Texto} from "./ui";
 import {useMarca} from "./useMarca";
@@ -184,6 +185,7 @@ export function EscritorioLargo() {
                 )}
                 <Assinatura cor={cor}/>
                 <MeusDados cor={cor} suave={marcas[escritorio.marca].suave}/>
+                <EmailESenha cor={cor}/>
             </Colunas>
         </Pagina>
     );
