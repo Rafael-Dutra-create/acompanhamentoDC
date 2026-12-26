@@ -7,7 +7,7 @@ import {ClienteDoEscritorio, listarClientes} from "@/src/servicos/equipe";
 import {areas, cores, marcas} from "@/src/tema";
 import {faltam, simples} from "@/src/utils/texto";
 import {useDados} from "@/src/utils/useDados";
-import {ConviteCliente, FormularioCliente, useCliente} from "./cliente";
+import {AcessoCliente, ConviteCliente, FormularioCliente, useCliente} from "./cliente";
 import {AvisoAssinatura, Espera, irParaInicio} from "./equipe";
 import {Colunas, Pagina, Secao, Tabela} from "./largas";
 import {Botao, BotaoIcone, Campo, Iniciais, Texto, voltar} from "./ui";
@@ -19,7 +19,7 @@ function documentos({documentos_a_conferir: conferir, documentos_pendentes: pend
     return pendentes ? faltam(pendentes) : "Nada pendente";
 }
 
-function Detalhes({id, editando}: {id: number; editando: boolean}) {
+function Detalhes({id, editando, aoMudar}: {id: number; editando: boolean; aoMudar: () => Promise<void>}) {
     const {escritorio} = useEquipe();
     const {cor} = marcas[escritorio.marca];
     const {dados, erro, recarregar} = useCliente(id);
@@ -59,6 +59,9 @@ function Detalhes({id, editando}: {id: number; editando: boolean}) {
                 {processos.length === 0 && <Texto>Nenhum processo cadastrado para este cliente.</Texto>}
             </Secao>
             <ConviteCliente cliente={cliente} expiraEm={convite?.expira_em} recarregar={recarregar}/>
+            <AcessoCliente cliente={cliente} recarregar={async () => {
+                await Promise.all([recarregar(), aoMudar()]);
+            }}/>
         </>
     );
 }
@@ -87,7 +90,7 @@ export function ClientesLargo({aberto, ficha}: {aberto?: number; ficha?: boolean
                     <Secao titulo="Novo cliente" acao={<BotaoIcone icone="close" rotulo="Fechar" fundo={cores.fundo} onPress={() => voltar(irParaInicio)}/>}>
                         <FormularioCliente solto/>
                     </Secao>
-                ) : id !== undefined && <Detalhes key={id} id={id} editando={!!ficha}/>}
+                ) : id !== undefined && <Detalhes key={id} id={id} editando={!!ficha} aoMudar={recarregar}/>}
             >
                 <Campo rotulo="Buscar" placeholder="Nome ou e-mail" autoCapitalize="none" autoCorrect={false} value={busca} onChangeText={setBusca}/>
                 {(!dados || !!erro) && <Espera erro={erro} recarregar={recarregar}/>}

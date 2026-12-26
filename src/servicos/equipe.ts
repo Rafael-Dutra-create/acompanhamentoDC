@@ -28,7 +28,7 @@ const clientes = (escritorioId: number) => `/escritorios/${escritorioId}/cliente
 export const listarClientes = (escritorioId: number) => listarTudo<ClienteDoEscritorio>(clientes(escritorioId));
 export const buscarCliente = (escritorioId: number, id: number) => chamarLogado<ClienteDoEscritorio>("GET", `${clientes(escritorioId)}/${id}`);
 export const criarCliente = (escritorioId: number, dados: DadosCliente) => chamarLogado<ClienteDoEscritorio>("POST", clientes(escritorioId), dados);
-export const mudarCliente = (escritorioId: number, id: number, dados: DadosCliente) =>
+export const mudarCliente = (escritorioId: number, id: number, dados: Partial<DadosCliente> & {ativo?: boolean}) =>
     chamarLogado<ClienteDoEscritorio>("PATCH", `${clientes(escritorioId)}/${id}`, dados);
 
 export interface ConviteEnviado {

@@ -1,7 +1,7 @@
 import {router, useLocalSearchParams} from "expo-router";
 import {StatusBar} from "expo-status-bar";
 import {ScrollView, StyleSheet, View} from "react-native";
-import {ConviteCliente, useCliente} from "@/src/componentes/cliente";
+import {AcessoCliente, ConviteCliente, useCliente} from "@/src/componentes/cliente";
 import {ClientesLargo} from "@/src/componentes/ClientesLargo";
 import {Espera, irParaInicio} from "@/src/componentes/equipe";
 import {PastaProcesso} from "@/src/componentes/PastaProcesso";
@@ -32,6 +32,7 @@ function Estreito({id}: {id: number}) {
                         <PastaProcesso key={p.id} processo={p} naoLidas={0} onPress={() => router.push({pathname: "/advogado/processo/[id]", params: {id: p.id}})}/>
                     ))}
                     {dados?.processos.length === 0 && <Texto>Nenhum processo cadastrado para este cliente.</Texto>}
+                    {cliente && <AcessoCliente cliente={cliente} recarregar={recarregar}/>}
                 </Coluna>
             </ScrollView>
             {cliente?.ativo && (

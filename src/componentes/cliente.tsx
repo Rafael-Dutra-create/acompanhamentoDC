@@ -1,7 +1,7 @@
 import {router} from "expo-router";
 import {useCallback, useState} from "react";
 import {ScrollView, StyleSheet, Switch, View} from "react-native";
-import {useEquipe} from "@/src/contexto/Equipe";
+import {podePublicar, useEquipe} from "@/src/contexto/Equipe";
 import {ErroApi, mensagemDeErro} from "@/src/servicos/api";
 import {buscarCliente, ClienteDoEscritorio, convidar, criarCliente, DadosCliente, listarConvites, listarProcessos, mudarCliente} from "@/src/servicos/equipe";
 import {cores, marcas} from "@/src/tema";
@@ -60,6 +60,55 @@ export function ConviteCliente({cliente, expiraEm, recarregar}: {cliente: Client
                 disabled={ocupado || !escritorio.podeCadastrar}
                 onPress={() => void enviar()}
             />
+        </Cartao>
+    );
+}
+
+/** Desativar tira o acesso do cliente sem apagar nada. Só admin e advogado decidem isso. */
+export function AcessoCliente({cliente, recarregar}: {cliente: ClienteDoEscritorio; recarregar: () => Promise<void>}) {
+    const {escritorio} = useEquipe();
+    const {cor} = marcas[escritorio.marca];
+    const [confirmando, setConfirmando] = useState(false);
+    const [ocupado, setOcupado] = useState(false);
+    const [falha, setFalha] = useState("");
+    const podeMudar = podePublicar(escritorio);
+
+    const mudar = async (ativo: boolean) => {
+        setOcupado(true);
+        setFalha("");
+        try {
+            await mudarCliente(escritorio.id, cliente.id, {ativo});
+            setConfirmando(false);
+            await recarregar();
+        } catch (e) {
+            setFalha(mensagemDeErro(e));
+        }
+        setOcupado(false);
+    };
+
+    if (!cliente.ativo) {
+        return (
+            <Cartao style={{gap: 10}}>
+                <Texto tipo="subtitulo">Cliente inativo</Texto>
+                <Texto>Não vê os processos nem conversa com o escritório.</Texto>
+                <Erro>{falha}</Erro>
+                {podeMudar && <Botao compacto titulo={ocupado ? "Reativando…" : "Reativar cliente"} cor={cor} disabled={ocupado} onPress={() => void mudar(true)}/>}
+            </Cartao>
+        );
+    }
+    if (!podeMudar) return null;
+    if (!confirmando) return <Botao compacto titulo="Desativar cliente" variante="contorno" cor={cores.erro} onPress={() => setConfirmando(true)}/>;
+    return (
+        <Cartao style={{gap: 10}}>
+            <Texto tipo="subtitulo">Desativar {cliente.nome}?</Texto>
+            <Texto>
+                {cliente.tem_acesso ? "Deixa de ver os processos e as conversas na hora." : "O convite que estiver aberto deixa de valer."} Nada é apagado, e você pode reativar depois.
+            </Texto>
+            <Erro>{falha}</Erro>
+            <View style={{flexDirection: "row", gap: 10}}>
+                <Botao compacto titulo="Voltar" variante="contorno" cor={cor} style={{flex: 1}} disabled={ocupado} onPress={() => setConfirmando(false)}/>
+                <Botao compacto titulo={ocupado ? "Desativando…" : "Sim, desativar"} cor={cores.erro} style={{flex: 1}} disabled={ocupado} onPress={() => void mudar(false)}/>
+            </View>
         </Cartao>
     );
 }
