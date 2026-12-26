@@ -1,10 +1,10 @@
 import {ReactNode, useCallback, useState} from "react";
 import {Pressable, StyleSheet, Text, View} from "react-native";
-import {Compromisso, EtapaId, ETAPAS} from "@/src/dados/tipos";
+import {Compromisso, EtapaId, ETAPAS, TipoDeCompromisso} from "@/src/dados/tipos";
 import {mensagemDeErro} from "@/src/servicos/api";
 import {apagarCompromisso, criarCompromisso, futuro, mudarCompromisso, proximosDoProcesso} from "@/src/servicos/compromissos";
 import {AreaId, areas, cores, fontes} from "@/src/tema";
-import {dia, diaDaSemana, horaCurta, lerCampo, mesCurto, paraCampo} from "@/src/utils/datas";
+import {dia, diaDaSemana, horaCurta, lerCampo, lerHora, mesCurto, paraCampo} from "@/src/utils/datas";
 import {useDados} from "@/src/utils/useDados";
 import {Sugestao} from "./documentos";
 import {Erro} from "./equipe";
@@ -13,7 +13,7 @@ import {Botao, Campo, Texto} from "./ui";
 
 // Etapas do processo e compromissos: audiências, perícias e reuniões.
 
-const TIPOS = ["Audiência", "Perícia", "Reunião"];
+const TIPOS: {id: TipoDeCompromisso; nome: string}[] = [{id: "audiencia", nome: "Audiência"}, {id: "outro", nome: "Perícia"}, {id: "reuniao", nome: "Reunião"}];
 
 /** Barra com o ponto em que o processo está. */
 export function Etapas({etapa}: {etapa: EtapaId}) {
@@ -53,7 +53,8 @@ export function LinhaCompromisso({data, area, titulo, apoio, children, fim}: {
 export const quandoSera = ({data, hora}: Compromisso) => `${diaDaSemana(data)}, às ${horaCurta(hora)}`;
 
 function Formulario({processoId, compromisso, cor, aoFechar}: {processoId: number; compromisso?: Compromisso; cor: string; aoFechar: (mudou: boolean) => void}) {
-    const [titulo, setTitulo] = useState(compromisso?.titulo ?? TIPOS[0]);
+    const [titulo, setTitulo] = useState(compromisso?.titulo ?? TIPOS[0].nome);
+    const [tipo, setTipo] = useState(compromisso?.tipo ?? TIPOS[0].id);
     const [data, setData] = useState(compromisso ? paraCampo(compromisso.data) : "");
     const [hora, setHora] = useState(compromisso?.hora ?? "");
     const [orientacao, setOrientacao] = useState(compromisso?.orientacao ?? "");
@@ -77,17 +78,14 @@ function Formulario({processoId, compromisso, cor, aoFechar}: {processoId: numbe
     const salvar = () => {
         const novos: typeof erros = {};
         const lida = lerCampo(data);
-        // Aceita 14:30, 14h30, 14h e 14.
-        const partes = /^(\d{1,2})(?:[:h](\d{2})?)?$/i.exec(hora.trim());
-        const [h, m] = [Number(partes?.[1]), Number(partes?.[2] ?? 0)];
-        const horario = partes && h < 24 && m < 60 ? `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}` : null;
+        const horario = lerHora(hora);
         if (titulo.trim().length < 3) novos.titulo = "Diga o que é. Exemplo: Audiência.";
         if (!lida) novos.data = "Use o formato dia/mês/ano.";
         if (!horario) novos.hora = "Use o formato 14:30.";
         if (lida && horario && !futuro({data: lida, hora: horario})) novos.data = "Esse dia e horário já passaram.";
         setErros(novos);
         if (Object.keys(novos).length > 0 || !lida || !horario) return;
-        const dados = {titulo: titulo.trim(), data: lida, hora: horario, orientacao: orientacao.trim()};
+        const dados = {titulo: titulo.trim(), tipo, data: lida, hora: horario, orientacao: orientacao.trim()};
         void fazer(() => (compromisso ? mudarCompromisso(compromisso.id, dados) : criarCompromisso(processoId, dados)));
     };
 
@@ -107,7 +105,12 @@ function Formulario({processoId, compromisso, cor, aoFechar}: {processoId: numbe
     return (
         <View style={estilos.formulario}>
             <View style={estilos.sugestoes}>
-                {TIPOS.map((t) => <Sugestao key={t} nome={t} marcada={titulo === t} cor={cor} onPress={() => setTitulo(t)}/>)}
+                {TIPOS.map(({id, nome}) => (
+                    <Sugestao key={id} nome={nome} marcada={tipo === id && (id !== "outro" || titulo === nome)} cor={cor} onPress={() => {
+                        setTipo(id);
+                        setTitulo(nome);
+                    }}/>
+                ))}
             </View>
             <Campo rotulo="O que é" maxLength={255} value={titulo} onChangeText={setTitulo} erro={erros.titulo}/>
             <Par lado>

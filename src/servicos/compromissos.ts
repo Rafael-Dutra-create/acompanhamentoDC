@@ -1,4 +1,4 @@
-import type {Compromisso} from "@/src/dados/tipos";
+import type {Compromisso, TipoDeCompromisso} from "@/src/dados/tipos";
 import {agoraEmSaoPaulo} from "@/src/utils/datas";
 import {chamarLogado, listarTudo} from "./conta";
 import type {AreaId} from "@/src/tema";
@@ -16,6 +16,7 @@ export interface DadosCompromisso {
     data: string;
     hora: string;
     titulo: string;
+    tipo: TipoDeCompromisso;
     orientacao: string;
 }
 

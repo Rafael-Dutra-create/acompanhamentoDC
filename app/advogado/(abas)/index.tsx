@@ -9,6 +9,7 @@ import {BotaoSair} from "@/src/componentes/BotaoSair";
 import {AvisoAssinatura, Espera, Linha} from "@/src/componentes/equipe";
 import {Colunas, Pagina, Secao} from "@/src/componentes/largas";
 import {LinhaConversa} from "@/src/componentes/LinhaConversa";
+import {PrazosDoInicio} from "@/src/componentes/prazos";
 import {Sino} from "@/src/componentes/TelaAvisos";
 import {Botao, Cartao, Coluna, Iniciais, Texto} from "@/src/componentes/ui";
 import {useConversas} from "@/src/contexto/Conversas";
@@ -129,6 +130,7 @@ export default function Inicio() {
                         </>
                     )}
                 >
+                    <PrazosDoInicio cor={cor}/>
                     {naLista.length > 0 && (
                         <Secao titulo={respondiveis.length > 0 ? "Esperando sua resposta" : "Conversas"} style={{gap: 4}}>
                             {naLista.map((c) => {
@@ -179,6 +181,7 @@ export default function Inicio() {
                 <Coluna style={estilos.conteudo}>
                     <AvisoAssinatura/>
                     {avisos}
+                    <PrazosDoInicio cor={cor}/>
                     {secaoConversas}
                     <ProximasDatas {...pendencias}/>
                     <ParaConferir {...pendencias} cor={cor}/>

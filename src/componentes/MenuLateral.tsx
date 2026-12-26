@@ -5,6 +5,7 @@ import {Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {useConversas} from "@/src/contexto/Conversas";
 import {useEquipe} from "@/src/contexto/Equipe";
+import {usePrazos} from "@/src/contexto/Prazos";
 import {useSessao} from "@/src/contexto/Sessao";
 import type {Escritorio} from "@/src/dados/tipos";
 import {PAPEIS} from "@/src/servicos/equipe";
@@ -23,6 +24,7 @@ interface Item {
 
 const DO_ESCRITORIO: Item[] = [
     {titulo: "Início", icone: "home-outline", rota: "/advogado", telas: ["advogado"]},
+    {titulo: "Calendário", icone: "calendar-outline", rota: "/advogado/calendario", telas: ["calendario", "prazo"]},
     {titulo: "Conversas", icone: "chatbox-outline", rota: "/advogado/conversas", telas: ["conversas", "conversa"]},
     {titulo: "Clientes", icone: "people-outline", rota: "/advogado/clientes", telas: ["clientes", "cliente", "processo"]},
     {titulo: "Avisos", icone: "notifications-outline", rota: "/advogado/avisos", telas: ["avisos"]},
@@ -44,7 +46,7 @@ const DO_SISTEMA: Item[] = [
 ];
 
 /** Telas que ficam sempre abertas embaixo das outras. */
-const RAIZES = ["/advogado", "/advogado/clientes", "/advogado/escritorio", "/cliente/processos", "/sistema", "/sistema/escritorios", "/sistema/contas"];
+const RAIZES = ["/advogado", "/advogado/calendario", "/advogado/clientes", "/advogado/escritorio", "/cliente/processos", "/sistema", "/sistema/escritorios", "/sistema/contas"];
 
 /** A parte do endereço que diz em que tela a pessoa está. */
 function telaDe(caminho: string): string {
@@ -52,7 +54,7 @@ function telaDe(caminho: string): string {
     return dentro === "documentos" && area === "cliente" ? dentro : area === "assinatura" ? area : tela ?? area;
 }
 
-function Menu({itens, escritorio, cor, papel, naoLidas}: {itens: Item[]; escritorio: Pick<Escritorio, "nome" | "logo">; cor: string; papel: string; naoLidas: number}) {
+function Menu({itens, escritorio, cor, papel, naoLidas, atrasados = 0}: {itens: Item[]; escritorio: Pick<Escritorio, "nome" | "logo">; cor: string; papel: string; naoLidas: number; atrasados?: number}) {
     const {usuario, sair} = useSessao();
     const {avisosNovos} = useConversas();
     const {top, bottom} = useSafeAreaInsets();
@@ -67,13 +69,15 @@ function Menu({itens, escritorio, cor, papel, naoLidas}: {itens: Item[]; escrito
             <ScrollView role="navigation" aria-label="Principal" contentContainerStyle={{gap: 4}}>
                 {itens.map(({titulo, icone, rota, telas}) => {
                     const atual = telas.includes(tela);
-                    const numero = titulo.startsWith("Conversa") ? naoLidas : titulo === "Avisos" ? avisosNovos : 0;
+                    const [numero, doQue] = titulo.startsWith("Conversa") ? [naoLidas, "não lidas"]
+                        : titulo === "Avisos" ? [avisosNovos, "novos"]
+                        : titulo === "Calendário" ? [atrasados, atrasados === 1 ? "prazo atrasado" : "prazos atrasados"] : [0, ""];
                     const corDoItem = atual ? cores.tinta : cores.branco;
                     return (
                         <Pressable
                             key={titulo}
                             accessibilityRole="link"
-                            accessibilityLabel={numero > 0 ? `${titulo}, ${numero} ${titulo === "Avisos" ? "novos" : "não lidas"}` : titulo}
+                            accessibilityLabel={numero > 0 ? `${titulo}, ${numero} ${doQue}` : titulo}
                             aria-current={atual ? "page" : undefined}
                             onPress={() => abrir(rota)}
                             style={({pressed}) => [estilos.item, atual && {backgroundColor: cores.branco}, pressed && {opacity: 0.7}]}
@@ -103,8 +107,9 @@ function Menu({itens, escritorio, cor, papel, naoLidas}: {itens: Item[]; escrito
 export function MenuDoEscritorio() {
     const {escritorio, previa} = useEquipe();
     const {conversas} = useConversas();
+    const {atrasados} = usePrazos();
     const naoLidas = conversas.filter((c) => c.escritorio_id === escritorio.id).reduce((soma, c) => soma + c.nao_lidas, 0);
-    return <Menu itens={DO_ESCRITORIO} escritorio={{...escritorio, ...previa}} cor={marcas[(previa ?? escritorio).marca].cor} papel={PAPEIS[escritorio.papel].nome} naoLidas={naoLidas}/>;
+    return <Menu itens={DO_ESCRITORIO} escritorio={{...escritorio, ...previa}} cor={marcas[(previa ?? escritorio).marca].cor} papel={PAPEIS[escritorio.papel].nome} naoLidas={naoLidas} atrasados={atrasados}/>;
 }
 
 /** Quem é atendido por mais de um escritório vê a marca do produto. */

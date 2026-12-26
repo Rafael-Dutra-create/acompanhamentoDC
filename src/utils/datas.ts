@@ -57,6 +57,32 @@ export function lerCampo(texto: string): string | null {
     return `${partes[3]}-${partes[2].padStart(2, "0")}-${partes[1].padStart(2, "0")}`;
 }
 
+/** Aceita 14:30, 14h30, 14h e 14, e devolve HH:MM. */
+export function lerHora(texto: string): string | null {
+    const partes = /^(\d{1,2})(?:[:h](\d{2})?)?$/i.exec(texto.trim());
+    const [h, m] = [Number(partes?.[1]), Number(partes?.[2] ?? 0)];
+    return partes && h < 24 && m < 60 ? `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}` : null;
+}
+
+/** "Dezembro de 2026", a partir de AAAA-MM. */
+export const mesEAno = (mes: string) => `${MESES[Number(mes.slice(5)) - 1].replace(/^./, (l) => l.toUpperCase())} de ${mes.slice(0, 4)}`;
+
+/** Soma meses a AAAA-MM. */
+export function somarMeses(mes: string, n: number): string {
+    const d = new Date(Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5)) - 1 + n, 1));
+    return d.toISOString().slice(0, 7);
+}
+
+/** Os dias de AAAA-MM, em AAAA-MM-DD, e quantas casas ficam vazias antes do primeiro, com a semana a partir do domingo. */
+export function diasDoMes(mes: string): {vazios: number; dias: string[]} {
+    const [ano, m] = mes.split("-").map(Number);
+    const quantos = new Date(Date.UTC(ano, m, 0)).getUTCDate();
+    return {vazios: new Date(Date.UTC(ano, m - 1, 1)).getUTCDay(), dias: Array.from({length: quantos}, (_, i) => `${mes}-${String(i + 1).padStart(2, "0")}`)};
+}
+
+/** Quantos dias faltam de uma data até a outra. Negativo se já passou. */
+export const diasEntre = (de: string, ate: string) => Math.round((Date.parse(ate) - Date.parse(de)) / 86_400_000);
+
 export function duracao(segundos: number): string {
     const s = Math.max(0, Math.floor(segundos));
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;

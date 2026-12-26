@@ -56,11 +56,11 @@ export function Capa({cor, voltarPara, titulo, apoio, acoes, children}: {
 }
 
 /** Conteúdo e coluna ao lado. Se não couberem, a coluna desce. */
-export function Colunas({children, lado}: {children: ReactNode; lado: ReactNode}) {
+export function Colunas({children, lado, larguraDoLado = 370}: {children: ReactNode; lado: ReactNode; larguraDoLado?: number}) {
     return (
         <View style={estilos.colunas}>
             <View style={estilos.principal}>{children}</View>
-            <View style={estilos.lado}>{lado}</View>
+            <View style={[estilos.lado, {flexBasis: larguraDoLado}]}>{lado}</View>
         </View>
     );
 }
@@ -155,7 +155,7 @@ const estilos = StyleSheet.create({
     capaTopo: {flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10},
     colunas: {flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 24},
     principal: {flexGrow: 999, flexShrink: 1, flexBasis: 440, minWidth: 0, gap: 24},
-    lado: {flexGrow: 1, flexShrink: 1, flexBasis: 370, minWidth: 0, gap: 24},
+    lado: {flexGrow: 1, flexShrink: 1, minWidth: 0, gap: 24},
     secao: {borderRadius: 16, paddingHorizontal: 20, paddingVertical: 18, gap: 12},
     secaoTopo: {flexDirection: "row", alignItems: "center", gap: 12, minHeight: 36},
     linha: {flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 10, paddingVertical: 10, minHeight: 44},

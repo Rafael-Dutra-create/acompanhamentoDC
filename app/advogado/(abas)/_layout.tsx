@@ -4,11 +4,13 @@ import {useSafeAreaInsets} from "react-native-safe-area-context";
 import type {Icone} from "@/src/componentes/ui";
 import {useConversas} from "@/src/contexto/Conversas";
 import {useEquipe} from "@/src/contexto/Equipe";
+import {usePrazos} from "@/src/contexto/Prazos";
 import {cores, fontes, marcas} from "@/src/tema";
 import {useLargo} from "@/src/utils/useLargo";
 
 const ABAS: {nome: string; titulo: string; icone: Icone}[] = [
     {nome: "index", titulo: "Início", icone: "home-outline"},
+    {nome: "calendario", titulo: "Calendário", icone: "calendar-outline"},
     {nome: "clientes", titulo: "Clientes", icone: "people-outline"},
     {nome: "escritorio", titulo: "Escritório", icone: "business-outline"},
 ];
@@ -17,6 +19,8 @@ export default function AbasLayout() {
     const {escritorio} = useEquipe();
     const {conversas} = useConversas();
     const naoLidas = conversas.filter((c) => c.escritorio_id === escritorio.id).reduce((soma, c) => soma + c.nao_lidas, 0);
+    const {atrasados} = usePrazos();
+    const numeros: Record<string, number> = {index: naoLidas, calendario: atrasados};
     const largo = useLargo();
     const {bottom} = useSafeAreaInsets();
     return (
@@ -33,7 +37,7 @@ export default function AbasLayout() {
             {ABAS.map(({nome, titulo, icone}) => (
                 <Tabs.Screen key={nome} name={nome} options={{
                     title: titulo,
-                    tabBarBadge: nome === "index" && naoLidas > 0 ? naoLidas : undefined,
+                    tabBarBadge: numeros[nome] || undefined,
                     tabBarBadgeStyle: {backgroundColor: marcas[escritorio.marca].cor, fontFamily: fontes.forte},
                     tabBarIcon: ({color}) => <Ionicons name={icone} size={23} color={color}/>,
                 }}/>

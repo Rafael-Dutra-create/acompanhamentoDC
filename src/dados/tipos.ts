@@ -43,6 +43,9 @@ export interface Andamento {
     explicacao: string;
 }
 
+/** "outro" é perícia, ou o que foi marcado antes de existir o tipo. */
+export type TipoDeCompromisso = "audiencia" | "reuniao" | "outro";
+
 /** Audiência, perícia ou reunião. Dia e hora de São Paulo: não converter para o fuso do aparelho. */
 export interface Compromisso {
     id: number;
@@ -51,6 +54,7 @@ export interface Compromisso {
     /** HH:MM */
     hora: string;
     titulo: string;
+    tipo: TipoDeCompromisso;
     orientacao: string | null;
 }
 
