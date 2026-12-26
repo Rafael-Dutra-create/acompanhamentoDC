@@ -23,8 +23,8 @@ const dia = (iso: string) => dataCompleta(diaLocal(iso));
 
 /** O que a situação significa para o escritório, em uma frase. */
 function explicar(a: Assinatura): string {
-    if (a.bloqueada) return "O acesso da equipe foi bloqueado pela administração do aplicativo. Fale com o suporte.";
-    if (a.cortesia) return "Seu escritório usa o aplicativo sem cobrança.";
+    if (a.bloqueada) return "O acesso da equipe foi bloqueado pela administração do sistema. Fale com o suporte.";
+    if (a.cortesia) return "Seu escritório usa o sistema sem cobrança.";
     const parado = "Novos processos, clientes e convites estão parados. O que já existe continua funcionando.";
     switch (a.situacao) {
         case "em_teste":

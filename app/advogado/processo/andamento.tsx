@@ -22,7 +22,7 @@ function Publicado({processo}: {processo: ProcessoDaEquipe}) {
                 <View style={estilos.selo}><Ionicons name="checkmark" size={52} color={cores.sucesso}/></View>
                 <Texto tipo="titulo" style={{fontSize: 36, lineHeight: 40}}>Andamento publicado</Texto>
                 <Texto style={{fontSize: 17, marginBottom: 20}}>
-                    {semAcesso ? "O cliente vai ver assim que entrar no aplicativo. Confira se ele já recebeu o convite." : "O cliente já pode ver no aplicativo."}
+                    {semAcesso ? "O cliente vai ver assim que entrar. Confira se ele já recebeu o convite." : "O cliente já pode ver."}
                 </Texto>
                 <Botao titulo="Voltar ao processo" cor={cor} onPress={() => voltar(irParaInicio)}/>
             </Coluna>

@@ -87,7 +87,7 @@ export default function Planos() {
             {!troca && !!fimPago && <Texto>Os dias que você ainda tem não se perdem: {anual ? "o ano" : "o primeiro mês"} começa a contar em {dataCompleta(diaLocal(fimPago))}.{a.situacao === "ativo" && !!atual && atual.codigo !== escolhido.codigo && ` Até lá continua valendo o plano ${atual.nome}.`}</Texto>}
             {!troca && anual && a.contratada && (a.situacao === "ativo" || a.situacao === "atrasado") && <Texto>A cobrança mensal só para depois que o ano for pago.</Texto>}
             {!troca && !!forma && <Texto>{forma === "cartao"
-                ? `O pagamento é feito na página do Asaas. O aplicativo não recebe os dados do seu cartão.${anual ? " A compra é feita na hora, e o número de parcelas você escolhe lá." : ""}`
+                ? `O pagamento é feito na página do Asaas. O Acompanhamento DC não recebe os dados do seu cartão.${anual ? " A compra é feita na hora, e o número de parcelas você escolhe lá." : ""}`
                 : "O QR Code e o código Pix aparecem na próxima tela. O boleto abre na página do Asaas."}</Texto>}
             {!troca && <Texto>{anual
                 ? "O plano anual não se renova sozinho. Você vê um aviso no Início 30 dias antes de acabar."

@@ -45,7 +45,7 @@ export function ConviteCliente({cliente, expiraEm, recarregar}: {cliente: Client
 
     return (
         <Cartao style={{gap: 10}}>
-            <Texto tipo="subtitulo">{expiraEm ? "Convite enviado" : "Ainda não entrou no aplicativo"}</Texto>
+            <Texto tipo="subtitulo">{expiraEm ? "Convite enviado" : "Ainda não entrou"}</Texto>
             <Texto>
                 {expiraEm
                     ? `Vale até ${diaEMes(diaLocal(expiraEm))}, para ${cliente.email}.`

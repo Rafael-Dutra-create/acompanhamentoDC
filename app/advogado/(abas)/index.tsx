@@ -53,7 +53,7 @@ export default function Inicio() {
             {dados?.clientes.length === 0 && (
                 <Cartao style={{gap: 12}}>
                     <Texto tipo="subtitulo">Comece pelo primeiro cliente</Texto>
-                    <Texto>Cadastre o cliente, crie o processo dele e envie o convite para ele acompanhar pelo aplicativo.</Texto>
+                    <Texto>Cadastre o cliente, crie o processo dele e envie o convite para ele acompanhar pelo site.</Texto>
                     <Botao titulo="Cadastrar cliente" icone="add" cor={cor} onPress={() => router.push("/advogado/cliente/ficha")}/>
                 </Cartao>
             )}
@@ -97,7 +97,7 @@ export default function Inicio() {
     const maisSemAcesso = semAcesso.length > QUANTOS && <Texto tipo="apoio">E mais {semAcesso.length - QUANTOS}. Veja todos em Clientes.</Texto>;
     const secaoSemAcesso = semAcesso.length > 0 && (
         <View style={estilos.secao}>
-            <Texto tipo="subtitulo">Ainda não entraram no aplicativo</Texto>
+            <Texto tipo="subtitulo">Ainda não entraram</Texto>
             <Cartao style={estilos.lista}>{convidar}</Cartao>
             {maisSemAcesso}
         </View>

@@ -196,7 +196,7 @@ function Mensagens({conversa, souCliente, marca, abrirDocumentos}: {conversa: Co
             {itens.length === 0 ? (
                 <View style={[estilos.lista, {padding: 24}]}>
                     <Texto style={{textAlign: "center"}}>
-                        {souCliente ? "Escreva sua dúvida. O escritório responde por aqui." : `Comece a conversa. ${conversa.cliente} recebe a mensagem no aplicativo.`}
+                        {souCliente ? "Escreva sua dúvida. O escritório responde por aqui." : `Comece a conversa. ${conversa.cliente} recebe a mensagem no site.`}
                     </Texto>
                 </View>
             ) : (

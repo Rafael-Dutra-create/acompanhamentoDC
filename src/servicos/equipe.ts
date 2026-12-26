@@ -13,7 +13,7 @@ export interface ClienteDoEscritorio {
     email: string;
     telefone: string | null;
     ativo: boolean;
-    /** Já aceitou o convite e entra no aplicativo. */
+    /** Já aceitou o convite e consegue entrar. */
     tem_acesso: boolean;
     total_processos: number;
     /** Faltam o cliente enviar, ou enviar de novo. */

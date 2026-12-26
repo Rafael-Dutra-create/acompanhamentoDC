@@ -6,8 +6,10 @@ import {HankenGrotesk_700Bold} from "@expo-google-fonts/hanken-grotesk/700Bold";
 import {Lora_600SemiBold} from "@expo-google-fonts/lora/600SemiBold";
 import {useFonts} from "expo-font";
 import {Stack} from "expo-router";
+import Head from "expo-router/head";
 import * as SplashScreen from "expo-splash-screen";
 import {useEffect} from "react";
+import {Platform} from "react-native";
 import {ConversasProvider} from "@/src/contexto/Conversas";
 import {EquipeProvider} from "@/src/contexto/Equipe";
 import {SessaoProvider} from "@/src/contexto/Sessao";
@@ -30,10 +32,13 @@ export default function RootLayout() {
         if (pronto) SplashScreen.hideAsync();
     }, [pronto]);
 
-    if (!pronto) return null;
+    // Fica de fora da espera, para já sair na página que vem do servidor.
+    const nome = Platform.OS === "web" && <Head><title>Acompanhamento DC</title></Head>;
+    if (!pronto) return nome || null;
 
     return (
         <SessaoProvider>
+            {nome}
             <EquipeProvider>
                 <ConversasProvider>
                     <Stack screenOptions={{headerShown: false}}/>
