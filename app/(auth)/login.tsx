@@ -5,6 +5,7 @@ import {KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text,
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {ArtePastas} from "@/src/componentes/ArtePastas";
 import {lerDestino} from "@/src/componentes/IrParaEntrar";
+import {RodapeLegal} from "@/src/componentes/legal";
 import {EntradaLarga} from "@/src/componentes/TelaEntrada";
 import {Botao, Campo, Coluna, Texto} from "@/src/componentes/ui";
 import {useSessao} from "@/src/contexto/Sessao";
@@ -97,6 +98,7 @@ export default function Login() {
                 <Texto tipo="titulo">Entrar</Texto>
                 {campos}
                 {esqueci}
+                <RodapeLegal/>
             </EntradaLarga>
         );
     }
@@ -119,6 +121,7 @@ export default function Login() {
                         <Pressable accessibilityRole="link" onPress={outra.onPress} style={estilos.convite}>
                             <Text style={estilos.conviteTexto}>{outra.texto}</Text>
                         </Pressable>
+                        <RodapeLegal/>
                     </View>
                 </Coluna>
             </ScrollView>

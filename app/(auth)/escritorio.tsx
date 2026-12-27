@@ -2,6 +2,7 @@ import {Ionicons} from "@expo/vector-icons";
 import {router} from "expo-router";
 import {useEffect, useRef, useState} from "react";
 import {BackHandler, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
+import {AvisoLegal} from "@/src/componentes/legal";
 import {Par} from "@/src/componentes/largas";
 import {TelaEntrada} from "@/src/componentes/TelaEntrada";
 import {Botao, Campo, Texto} from "@/src/componentes/ui";
@@ -162,6 +163,7 @@ export default function CadastroEscritorio() {
             rodape={(
                 <>
                     {!!aviso && <Texto accessibilityLiveRegion="polite" style={{color: cores.erro}}>{aviso}</Texto>}
+                    {passo === 1 && <AvisoLegal/>}
                     {passo === 2 && <Texto tipo="apoio">Você começa com 14 dias grátis, sem cartão.</Texto>}
                     {passo < PRONTO ? (
                         <Botao titulo={ocupado ? "Criando…" : passo === 2 ? "Criar escritório" : "Continuar"} cor={cor} disabled={ocupado} onPress={continuar}/>

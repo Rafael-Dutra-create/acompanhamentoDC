@@ -2,6 +2,7 @@ import {Ionicons} from "@expo/vector-icons";
 import {router, useLocalSearchParams} from "expo-router";
 import {useEffect, useState} from "react";
 import {StyleSheet, Text, View} from "react-native";
+import {AvisoLegal} from "@/src/componentes/legal";
 import {LogoEscritorio} from "@/src/componentes/LogoEscritorio";
 import {TelaEntrada} from "@/src/componentes/TelaEntrada";
 import {Botao, Campo, Texto} from "@/src/componentes/ui";
@@ -113,6 +114,7 @@ export default function Register() {
             rodape={(
                 <>
                     {!!aviso && <Texto accessibilityLiveRegion="polite" style={{color: cores.erro}}>{aviso}</Texto>}
+                    {!temConta && <AvisoLegal/>}
                     <Botao titulo={ocupado ? "Aguarde…" : temConta ? "Entrar e aceitar" : "Criar conta"} cor={cor} disabled={ocupado} onPress={handleRegister}/>
                 </>
             )}

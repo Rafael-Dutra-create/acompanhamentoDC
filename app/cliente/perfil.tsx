@@ -2,6 +2,7 @@ import {router} from "expo-router";
 import {StatusBar} from "expo-status-bar";
 import {ScrollView, StyleSheet, View} from "react-native";
 import {Colunas, Pagina, Secao} from "@/src/componentes/largas";
+import {SecaoPrivacidade} from "@/src/componentes/legal";
 import {LogoEscritorio} from "@/src/componentes/LogoEscritorio";
 import {EmailESenha} from "@/src/componentes/EmailESenha";
 import {MeusDados} from "@/src/componentes/MeusDados";
@@ -48,6 +49,7 @@ export default function Perfil() {
                 >
                     {pessoa}
                     <PreferenciasAvisos cor={marca.cor}/>
+                    <SecaoPrivacidade/>
                 </Colunas>
             </Pagina>
         );
@@ -67,6 +69,7 @@ export default function Perfil() {
                             <Contato escritorio={e}/>
                         </Cartao>
                     ))}
+                    <SecaoPrivacidade/>
                 </Coluna>
             </ScrollView>
             <Rodape><Botao titulo="Sair" variante="contorno" cor={marca.cor} onPress={() => void sair()}/></Rodape>

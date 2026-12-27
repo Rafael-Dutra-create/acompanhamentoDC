@@ -7,9 +7,9 @@ import {Cartao, Texto} from "./ui";
 // Peças das telas largas, ao lado do menu lateral.
 
 /** Seta com o nome da tela de onde a pessoa veio. */
-export function VoltarPara({nome, onPress}: {nome: string; onPress: () => void}) {
+export function VoltarPara({nome, rotulo = `Voltar para ${nome}`, onPress}: {nome: string; rotulo?: string; onPress: () => void}) {
     return (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Voltar para ${nome}`} onPress={onPress} style={({pressed}) => [estilos.voltar, pressed && {opacity: 0.7}]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={rotulo} onPress={onPress} style={({pressed}) => [estilos.voltar, pressed && {opacity: 0.7}]}>
             <Ionicons name="chevron-back" size={18} color={cores.tinta}/>
             <Text style={estilos.voltarTexto}>{nome}</Text>
         </Pressable>
