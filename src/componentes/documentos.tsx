@@ -3,7 +3,7 @@ import * as DocumentPicker from "expo-document-picker";
 import {ReactNode, useCallback, useEffect, useRef, useState} from "react";
 import {Platform, Pressable, StyleSheet, Text, View} from "react-native";
 import {useConversas} from "@/src/contexto/Conversas";
-import {mensagemDeErro} from "@/src/servicos/api";
+import {ErroApi, mensagemDeErro} from "@/src/servicos/api";
 import {novoId} from "@/src/servicos/arquivos";
 import {
     EnvioDocumentos, enviarDocumentos, Escolhido, listarDocumentos, listarPedidos, MAX_ARQUIVOS, MAX_BYTES, PedidoDocumento, reenviarDocumentos,
@@ -196,14 +196,21 @@ export function ArquivoEscolhido({arquivo, aoTirar}: {arquivo: Escolhido; aoTira
 }
 
 /** Histórico do que saiu por e-mail. Os arquivos não ficam no aplicativo. */
-export function Enviados({titulo, envios, cor, recarregar}: {titulo: string; envios: EnvioDocumentos[]; cor: string; recarregar: () => Promise<void>}) {
+export function Enviados({titulo, envios, cor, recarregar, escolher}: {
+    titulo: string; envios: EnvioDocumentos[]; cor: string; recarregar: () => Promise<void>;
+    /** Abre a escolha de arquivos. Só vai quando quem vê a lista é quem envia. */
+    escolher?: () => void;
+}) {
     const [falha, setFalha] = useState("");
+    // A API apaga os arquivos 30 dias depois da última tentativa, e a lista não diz quais.
+    const [apagados, setApagados] = useState<number[]>([]);
     const reenviar = async (id: number) => {
         setFalha("");
         try {
             await reenviarDocumentos(id);
         } catch (e) {
-            setFalha(mensagemDeErro(e));
+            if (e instanceof ErroApi && e.codigo === "arquivos_apagados") setApagados((ids) => [...ids, id]);
+            else setFalha(mensagemDeErro(e));
         }
         await recarregar();
     };
@@ -214,6 +221,7 @@ export function Enviados({titulo, envios, cor, recarregar}: {titulo: string; env
             {!!falha && <Texto accessibilityLiveRegion="polite" style={{color: cores.erro}}>{falha}</Texto>}
             {envios.map((e) => {
                 const {texto, icone, cor: corSituacao} = E_MAIL[e.status];
+                const semArquivos = e.status === "falhou" && apagados.includes(e.id);
                 return (
                     <Cartao key={e.id} style={{gap: 6}}>
                         {e.arquivos.map((a, i) => <Texto key={i} tipo="forte">{a.nome}</Texto>)}
@@ -224,8 +232,14 @@ export function Enviados({titulo, envios, cor, recarregar}: {titulo: string; env
                         <View style={{flexDirection: "row", alignItems: "center", gap: 8}}>
                             <Ionicons name={icone} size={20} color={corSituacao}/>
                             <Texto style={{flex: 1, color: corSituacao}}>{texto}</Texto>
-                            {e.status === "falhou" && <Botao compacto titulo="Tentar de novo" variante="contorno" cor={cor} onPress={() => void reenviar(e.id)}/>}
+                            {e.status === "falhou" && !semArquivos && <Botao compacto titulo="Tentar de novo" variante="contorno" cor={cor} onPress={() => void reenviar(e.id)}/>}
                         </View>
+                        {semArquivos && (
+                            <>
+                                <Texto accessibilityLiveRegion="polite">Os arquivos deste envio não estão mais guardados. {escolher ? "Escolha de novo para enviar." : "Peça ao cliente para enviar de novo."}</Texto>
+                                {escolher && <Botao compacto titulo="Escolher de novo" icone="add" variante="contorno" cor={cor} onPress={escolher}/>}
+                            </>
+                        )}
                     </Cartao>
                 );
             })}

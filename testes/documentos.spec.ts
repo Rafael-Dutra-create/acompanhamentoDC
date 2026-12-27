@@ -62,6 +62,34 @@ test("se o e-mail não sai, a tela avisa e dá para tentar de novo", async ({pag
     expect((await esperarEmail(e.emailDocumentos)).anexos).toHaveLength(1);
 });
 
+test("se os arquivos do envio já foram apagados, o cliente escolhe de novo e o escritório é orientado", async ({page, browser}) => {
+    const {e, id} = await preparar(page);
+    await recusarEmail(e.emailDocumentos, true);
+    await mandar(page, "Vai falhar e vencer.");
+    await botao(page, "Ver a lista").click();
+    // Como fica 30 dias depois da última tentativa.
+    const envio = `FROM envios_documentos WHERE processo_id = ${id}`;
+    await expect.poll(() => sql(`SELECT COALESCE(ultimo_erro, '') ${envio}`)).not.toBe("");
+    await sql(`UPDATE envios_documentos SET status = 'falhou' WHERE processo_id = ${id}`);
+    await sql(`UPDATE envio_anexos SET storage_key = NULL WHERE envio_id IN (SELECT id ${envio})`);
+    await recusarEmail(e.emailDocumentos, false);
+
+    const daEquipe = await outroAparelho(browser);
+    await abrirComo(daEquipe, e, `/advogado/processo/documentos?id=${id}`);
+    await botao(daEquipe, "Tentar de novo").click();
+    await expect(daEquipe.getByText("Peça ao cliente para enviar de novo.")).toBeVisible();
+    await expect(botao(daEquipe, "Escolher de novo")).toHaveCount(0);
+
+    await page.reload();
+    await botao(page, "Tentar de novo").click();
+    await expect(page.getByText("Os arquivos deste envio não estão mais guardados.")).toBeVisible();
+    await expect(botao(page, "Tentar de novo")).toHaveCount(0);
+    const [seletor] = await Promise.all([page.waitForEvent("filechooser"), botao(page, "Escolher de novo").click()]);
+    await seletor.setFiles(PDF);
+    await botao(page, "Enviar por e-mail").click();
+    expect((await esperarEmail(e.emailDocumentos)).anexos).toHaveLength(1);
+});
+
 // ------------------------------------------------------- Pedidos do escritório
 
 const cartao = (page: Page, nome: string) => page.getByRole("button", {name: new RegExp(`^${nome}`)});

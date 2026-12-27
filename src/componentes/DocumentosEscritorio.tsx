@@ -190,7 +190,7 @@ export function DocumentosEscritorio({processo, cor, abaInicial = "pedidos"}: {p
                     </Colunas>
                 )}
                 {!pedindo && !semCliente && (
-                    <Colunas lado={<Enviados titulo="Já enviados" envios={daDirecao("para_cliente")} cor={cor} recarregar={recarregar}/>}>
+                    <Colunas lado={<Enviados titulo="Já enviados" envios={daDirecao("para_cliente")} cor={cor} recarregar={recarregar} escolher={() => void envio.escolher()}/>}>
                         <Secao>
                             {paraQuem}
                             <AreaSoltar cor={cor} desligada={envio.ocupado} escolher={() => void envio.escolher()} soltar={envio.incluir}/>
@@ -232,7 +232,7 @@ export function DocumentosEscritorio({processo, cor, abaInicial = "pedidos"}: {p
                             {envio.arquivos.length > 0 && recado}
                         </Cartao>
                     )}
-                    {!pedindo && <Enviados titulo="Já enviados" envios={daDirecao("para_cliente")} cor={cor} recarregar={recarregar}/>}
+                    {!pedindo && <Enviados titulo="Já enviados" envios={daDirecao("para_cliente")} cor={cor} recarregar={recarregar} escolher={() => void envio.escolher()}/>}
                 </Coluna>
             </ScrollView>
             {pedindo && !semCliente && (

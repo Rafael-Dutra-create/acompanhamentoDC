@@ -150,7 +150,7 @@ export function DocumentosCliente({processoId, processo, cor, doMenu, seletor, a
                                     {!!envio.aviso && <Texto accessibilityLiveRegion="polite" style={{color: cores.erro}}>{envio.aviso}</Texto>}
                                     {botaoEnviar}
                                 </Secao>
-                                <View style={{gap: 12}}><Enviados titulo="Já enviados" envios={dados.envios} cor={cor} recarregar={recarregar}/></View>
+                                <View style={{gap: 12}}><Enviados titulo="Já enviados" envios={dados.envios} cor={cor} recarregar={recarregar} escolher={() => void envio.escolher()}/></View>
                             </>
                         )}
                     >
@@ -190,7 +190,7 @@ export function DocumentosCliente({processoId, processo, cor, doMenu, seletor, a
                             </Cartao>
                         ))}
                         {n > 0 && recado}
-                        {dados && <Enviados titulo="Já enviados" envios={dados.envios} cor={cor} recarregar={recarregar}/>}
+                        {dados && <Enviados titulo="Já enviados" envios={dados.envios} cor={cor} recarregar={recarregar} escolher={() => void envio.escolher()}/>}
                     </Coluna>
                 )}
             </ScrollView>
