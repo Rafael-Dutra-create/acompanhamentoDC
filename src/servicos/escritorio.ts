@@ -11,6 +11,7 @@ export interface CadastroEscritorio {
 export interface EscritorioCriado {
     token: string;
     refresh_token: string;
+    user?: {email_confirmado?: boolean};
     escritorio: {id: number; nome: string; marca: MarcaId};
 }
 

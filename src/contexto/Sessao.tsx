@@ -2,11 +2,11 @@ import {createContext, ReactNode, useCallback, useContext, useEffect, useMemo, u
 import {AppState} from "react-native";
 import type {Processo} from "@/src/dados/tipos";
 import {ErroApi} from "@/src/servicos/api";
-import {buscarConta, Conta, guardarTokens, lerTokens, ouvirEncerramento, sairDaConta, Tokens} from "@/src/servicos/conta";
+import {buscarConta, Conta, guardarTokens, lerTokens, ouvirEncerramento, ouvirFaltaConfirmar, sairDaConta, Tokens} from "@/src/servicos/conta";
 import {avisarVisto, buscarProcessos} from "@/src/servicos/processos";
 
-/** falhou: há sessão guardada, mas a API não respondeu. */
-type Estado = "carregando" | "fora" | "dentro" | "falhou";
+/** falhou: há sessão guardada, mas a API não respondeu. confirmar: entrou, mas falta confirmar o e-mail da conta. */
+type Estado = "carregando" | "fora" | "dentro" | "confirmar" | "falhou";
 
 interface Sessao extends Omit<Conta, "usuario"> {
     estado: Estado;
@@ -45,11 +45,16 @@ export function SessaoProvider({children}: {children: ReactNode}) {
 
     const carregar = useCallback(async (): Promise<Conta> => {
         const minha = vez.current;
-        const [novaConta, novosProcessos] = await Promise.all([buscarConta(), buscarProcessos()]);
+        const pedido = buscarProcessos();
+        // Sem o e-mail confirmado, a API recusa os processos, e isso não é falha.
+        pedido.catch(() => undefined);
+        const novaConta = await buscarConta();
+        const {emailConfirmado} = novaConta.usuario;
+        const novosProcessos = emailConfirmado ? await pedido : [];
         if (minha !== vez.current) throw new ErroApi("A sessão mudou. Tente de novo.", "sessao_trocada", 0);
         setConta(novaConta);
         setProcessos(novosProcessos);
-        setEstado("dentro");
+        setEstado(emailConfirmado ? "dentro" : "confirmar");
         setSaiu(false);
         return novaConta;
     }, []);
@@ -89,12 +94,13 @@ export function SessaoProvider({children}: {children: ReactNode}) {
 
     useEffect(() => {
         ouvirEncerramento(limpar);
+        ouvirFaltaConfirmar(() => setEstado((e) => (e === "dentro" ? "confirmar" : e)));
         void abrir();
     }, [abrir, limpar]);
 
-    // Quem volta ao aplicativo vê o que mudou enquanto ele estava fechado.
+    // Quem volta ao aplicativo vê o que mudou enquanto ele estava fechado, como o e-mail confirmado em outra aba.
     useEffect(() => {
-        if (estado !== "dentro") return;
+        if (estado !== "dentro" && estado !== "confirmar") return;
         const ouvinte = AppState.addEventListener("change", (novo) => {
             if (novo === "active") atualizar().catch(() => undefined);
         });

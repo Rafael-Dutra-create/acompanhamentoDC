@@ -1,6 +1,6 @@
-import {abrirComo, botao, campo, entrar, esperarEmail, expect, linkDo, novoCliente, novoCnpj, novoEmail, novoEscritorio, opcao, SENHA, test, titulo} from "./apoio";
+import {abrirComo, botao, campo, codigoDe, emailsDe, entrar, esperarEmail, expect, linkDo, novoCliente, novoCnpj, novoEmail, novoEscritorio, opcao, SENHA, test, titulo} from "./apoio";
 
-test("escritório se cadastra, entra e continua no Início ao recarregar", async ({page}) => {
+test("escritório se cadastra, confirma o e-mail, entra e continua no Início ao recarregar", async ({page}) => {
     await page.goto("/login");
     await opcao(page, "Sou do escritório").click();
     await page.getByRole("link", {name: "Cadastrar meu escritório"}).click();
@@ -16,7 +16,8 @@ test("escritório se cadastra, entra e continua no Início ao recarregar", async
     await botao(page, "Continuar").click();
 
     await campo(page, "Nome completo").fill("Dora Moura");
-    await campo(page, "E-mail para entrar").fill(novoEmail("dora"));
+    const email = novoEmail("dora");
+    await campo(page, "E-mail para entrar").fill(email);
     await campo(page, "Celular").fill("(21) 95555-0101");
     await campo(page, "Crie uma senha").fill(SENHA);
     await campo(page, "Repita a senha").fill(SENHA);
@@ -27,6 +28,11 @@ test("escritório se cadastra, entra e continua no Início ao recarregar", async
     await expect(titulo(page, "Tudo certo, Moura Advocacia já pode usar")).toBeVisible();
     await botao(page, "Entrar no escritório").click();
 
+    // O código já saiu no cadastro. Abrir a tela não manda outro.
+    await expect(titulo(page, "Confirme seu e-mail")).toBeVisible();
+    await campo(page, "Código").fill(await codigoDe(email));
+    expect(await emailsDe(email)).toHaveLength(1);
+    await botao(page, "Confirmar e-mail").click();
     await expect(titulo(page, /Olá, Dora/)).toBeVisible();
     await expect(page).toHaveURL(/\/advogado$/);
     await page.reload();

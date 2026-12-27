@@ -15,10 +15,16 @@ const naWeb = Platform.OS === "web";
 let tokens: Tokens | null = null;
 let renovando: Promise<Tokens> | null = null;
 let aoEncerrar = () => {};
+let aoFaltarConfirmar = () => {};
 
 /** Chamado quando a API recusa a sessão: expirou ou foi encerrada em outro lugar. */
 export function ouvirEncerramento(ouvinte: () => void) {
     aoEncerrar = ouvinte;
+}
+
+/** Chamado quando a API recusa algo porque o e-mail da conta não foi confirmado. */
+export function ouvirFaltaConfirmar(ouvinte: () => void) {
+    aoFaltarConfirmar = ouvinte;
 }
 
 export async function guardarTokens(novos: Tokens | null): Promise<void> {
@@ -93,17 +99,26 @@ function renovar(usados: Tokens): Promise<Tokens> {
     return renovando;
 }
 
+async function chamarCom<T>(token: string, metodo: string, rota: string, corpo?: unknown): Promise<T> {
+    try {
+        return await chamarApi<T>(metodo, rota, {corpo, token});
+    } catch (e) {
+        if (e instanceof ErroApi && e.codigo === "email_nao_confirmado") aoFaltarConfirmar();
+        throw e;
+    }
+}
+
 /** Chama a API como a pessoa que entrou e renova o acesso quando ele expira. */
 export async function chamarLogado<T>(metodo: string, rota: string, corpo?: unknown): Promise<T> {
     const usados = tokens;
     if (!usados) throw new ErroApi("Entre de novo para continuar.", "sem_sessao", 401);
     try {
-        return await chamarApi<T>(metodo, rota, {corpo, token: usados.token});
+        return await chamarCom<T>(usados.token, metodo, rota, corpo);
     } catch (e) {
         if (!(e instanceof ErroApi) || e.status !== 401 || !tokens) throw e;
     }
     const {token} = await renovar(usados);
-    return chamarApi<T>(metodo, rota, {corpo, token});
+    return chamarCom<T>(token, metodo, rota, corpo);
 }
 
 /** Para o que não passa por chamarLogado: fotos, áudios e o tempo real. */
@@ -155,6 +170,9 @@ export const trocarSenha = (senha_atual: string, senha_nova: string) => chamarLo
 /** Manda um código ao e-mail novo. O da conta só muda depois de confirmar. */
 export const pedirTrocaDeEmail = (email: string, senha_atual: string) => chamarLogado<void>("POST", "/me/email", {email, senha_atual});
 export const confirmarEmail = (codigo: string) => chamarLogado<void>("POST", "/me/email/confirmar", {codigo});
+/** Manda o código que confirma o e-mail da conta nova. `token`: logo após o cadastro, antes de entrar. */
+export const enviarCodigo = (token?: string) =>
+    token ? chamarApi<void>("POST", "/me/email/codigo", {token}) : chamarLogado<void>("POST", "/me/email/codigo");
 export const desistirDoEmail = () => chamarLogado<void>("DELETE", "/me/email");
 
 export const salvarPushToken = (token: string, plataforma: "android" | "ios") =>
@@ -194,6 +212,8 @@ interface Me {
     id: number;
     name: string;
     email: string;
+    /** Não vem da API antiga, em que toda conta vale. */
+    email_confirmado?: boolean;
     email_pendente?: string | null;
     telefone: string | null;
     escritorios: {escritorio_id: number; nome: string; marca: string; logo?: string | null; papel: Papel; pode_cadastrar: boolean}[];
@@ -218,10 +238,11 @@ async function administraSistema(): Promise<boolean> {
 
 export async function buscarConta(): Promise<Conta> {
     const me = await chamarLogado<Me>("GET", "/me");
+    const emailConfirmado = me.email_confirmado !== false;
     // Só pergunta por quem não tem outro lugar para ir.
-    const daAdministracao = me.escritorios.length === 0 && me.clientes.length === 0 && await administraSistema();
+    const daAdministracao = emailConfirmado && me.escritorios.length === 0 && me.clientes.length === 0 && await administraSistema();
     return {
-        usuario: {id: me.id, nome: me.name, email: me.email, emailPendente: me.email_pendente || null, celular: me.telefone || null},
+        usuario: {id: me.id, nome: me.name, email: me.email, emailConfirmado, emailPendente: me.email_pendente || null, celular: me.telefone || null},
         escritorios: me.clientes.map((c) => ({
             id: c.escritorio_id,
             clienteId: c.cliente_id,

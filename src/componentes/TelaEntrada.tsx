@@ -16,7 +16,7 @@ interface Lado {
 
 /** Tela larga dividida: a apresentação na cor da marca e o formulário ao lado. */
 export function EntradaLarga({lado, cor = marcaPadrao.cor, link, maior, rolagem, children}: {
-    lado: Lado; cor?: string; link: {texto: string; onPress: () => void}; maior?: boolean; rolagem?: Ref<ScrollView>; children: ReactNode;
+    lado: Lado; cor?: string; link?: {texto: string; onPress: () => void}; maior?: boolean; rolagem?: Ref<ScrollView>; children: ReactNode;
 }) {
     return (
         <View style={{flex: 1, flexDirection: "row", backgroundColor: cores.fundo}}>
@@ -28,7 +28,7 @@ export function EntradaLarga({lado, cor = marcaPadrao.cor, link, maior, rolagem,
                     <Text style={estilos.apoio}>{lado.apoio}</Text>
                     {lado.extra}
                 </View>
-                <Pressable accessibilityRole="link" onPress={link.onPress} style={estilos.link}><Text style={estilos.linkTexto}>{link.texto}</Text></Pressable>
+                {link ? <Pressable accessibilityRole="link" onPress={link.onPress} style={estilos.link}><Text style={estilos.linkTexto}>{link.texto}</Text></Pressable> : <View/>}
             </View>
             <ScrollView ref={rolagem} style={{flex: maior ? 48 : 59}} contentContainerStyle={estilos.direita} keyboardShouldPersistTaps="handled">
                 <View style={[estilos.formulario, maior && {maxWidth: 400}]}>{children}</View>
@@ -39,7 +39,10 @@ export function EntradaLarga({lado, cor = marcaPadrao.cor, link, maior, rolagem,
 
 /** Moldura das telas abertas antes do login. No celular, cabeçalho em cima e botões presos embaixo. */
 export function TelaEntrada({titulo, lado, cor, irParaEntrar, aoVoltarPasso, aoVoltar = aoVoltarPasso, passos, apoio, rolagem, rodape, children}: {
-    titulo: string; lado: Lado; cor?: string; irParaEntrar: () => void; aoVoltarPasso?: () => void;
+    titulo: string; lado: Lado; cor?: string;
+    /** Sem ele, a tela não tem para onde voltar. */
+    irParaEntrar?: () => void;
+    aoVoltarPasso?: () => void;
     /** Seta do celular, quando não é a do passo anterior. */
     aoVoltar?: () => void;
     /** Barra de progresso do cadastro. */
@@ -47,7 +50,7 @@ export function TelaEntrada({titulo, lado, cor, irParaEntrar, aoVoltarPasso, aoV
 }) {
     if (useLargo()) {
         return (
-            <EntradaLarga lado={lado} cor={cor} link={{texto: "Voltar para entrar", onPress: irParaEntrar}} rolagem={rolagem}>
+            <EntradaLarga lado={lado} cor={cor} link={irParaEntrar && {texto: "Voltar para entrar", onPress: irParaEntrar}} rolagem={rolagem}>
                 {aoVoltarPasso && <VoltarPara nome="o passo anterior" onPress={aoVoltarPasso}/>}
                 {passos ? <View style={{gap: 6}}><Texto tipo="apoio">{apoio}</Texto>{passos}</View> : <Texto tipo="titulo">{titulo}</Texto>}
                 {children}
@@ -58,7 +61,7 @@ export function TelaEntrada({titulo, lado, cor, irParaEntrar, aoVoltarPasso, aoV
     return (
         <KeyboardAvoidingView style={{flex: 1, backgroundColor: cores.fundo}} behavior={Platform.OS === "ios" ? "padding" : undefined}>
             <StatusBar style="dark"/>
-            <Cabecalho titulo={titulo} apoio={apoio} aoVoltar={aoVoltar} aoVoltarSemHistorico={irParaEntrar}>
+            <Cabecalho titulo={titulo} apoio={apoio} aoVoltar={aoVoltar} aoVoltarSemHistorico={irParaEntrar ?? (() => undefined)} semVoltar={!irParaEntrar && !aoVoltar}>
                 {passos && <View style={{paddingHorizontal: 24, paddingBottom: 10}}>{passos}</View>}
             </Cabecalho>
             <ScrollView ref={rolagem} style={{flex: 1}} keyboardShouldPersistTaps="handled">

@@ -16,7 +16,9 @@ const CAMPO_DO_ERRO: Record<string, keyof Erros> = {
     email_igual: "email", email_ja_cadastrado: "email", codigo_invalido: "codigo",
 };
 
-function useEnvio() {
+export const emailValido = (texto: string) => /^\S+@\S+\.\S+$/.test(texto.trim());
+
+export function useEnvio() {
     const [erros, setErros] = useState<Erros>({});
     const [aviso, setAviso] = useState("");
     const [ocupado, setOcupado] = useState(false);
@@ -37,6 +39,15 @@ function useEnvio() {
     };
     const limpar = (campo: keyof Erros) => setErros((e) => ({...e, [campo]: undefined}));
     return {erros, aviso, ocupado, enviar, limpar};
+}
+
+export function CampoCodigo({valor, erro, aoMudar, aoEnviar}: {valor: string; erro?: string; aoMudar: (valor: string) => void; aoEnviar: () => void}) {
+    return (
+        <Campo rotulo="Código" placeholder="000000" keyboardType="number-pad" autoComplete="one-time-code" value={valor} erro={erro} onSubmitEditing={aoEnviar}
+            // Quem cola do e-mail pode trazer espaços junto.
+            onChangeText={(v) => aoMudar(v.replace(/\D/g, "").slice(0, 6))}
+        />
+    );
 }
 
 function Botoes({cor, acao, fazendo, ocupado, enviar, voltar}: {cor: string; acao: string; fazendo: string; ocupado: boolean; enviar: () => void; voltar: () => void}) {
@@ -109,7 +120,7 @@ function TrocarEmail({cor, inicial, voltar, enviado}: Formulario & {inicial: str
     const {erros, aviso, ocupado, enviar, limpar} = useEnvio();
 
     const pedir = () => void enviar({
-        email: /^\S+@\S+\.\S+$/.test(email.trim()) ? "" : "Digite um e-mail válido.",
+        email: emailValido(email) ? "" : "Digite um e-mail válido.",
         atual: atual ? "" : "Digite a senha atual.",
     }, async () => {
         await pedirTrocaDeEmail(email.trim(), atual);
@@ -156,9 +167,8 @@ function ConfirmarEmail({cor, email, voltar, reenviar, pronto}: Formulario & {em
     return (
         <>
             <Texto>Digite o código de 6 números que enviamos para {email}. Ele vale por 30 minutos. Se não achar, veja na caixa de spam.</Texto>
-            <Campo rotulo="Código" placeholder="000000" keyboardType="number-pad" autoComplete="one-time-code" value={codigo} erro={erros.codigo} onSubmitEditing={confirmar} onChangeText={(v) => {
-                // Quem cola do e-mail pode trazer espaços junto.
-                setCodigo(v.replace(/\D/g, "").slice(0, 6));
+            <CampoCodigo valor={codigo} erro={erros.codigo} aoEnviar={confirmar} aoMudar={(v) => {
+                setCodigo(v);
                 limpar("codigo");
             }}/>
             <Erro>{aviso}</Erro>
@@ -178,7 +188,8 @@ export function EmailESenha({cor}: {cor: string}) {
     const [novo, setNovo] = useState("");
     const [feito, setFeito] = useState("");
     if (!usuario) return null;
-    const {emailPendente} = usuario;
+    // Um código de quando a conta era nova não é troca de e-mail.
+    const emailPendente = usuario.emailPendente === usuario.email ? null : usuario.emailPendente;
 
     const abrir = (qual: typeof aberto, email = "") => {
         setFeito("");

@@ -7,7 +7,7 @@ import {useSessao} from "@/src/contexto/Sessao";
 
 export default function AssinaturaLayout() {
     const {estado, daEquipe, saiu} = useSessao();
-    if (estado === "carregando" || estado === "falhou") return <EsperaSessao/>;
+    if (estado !== "dentro" && estado !== "fora") return <EsperaSessao/>;
     if (estado === "fora") return <IrParaEntrar saiu={saiu}/>;
     if (!daEquipe) return <Redirect href="/cliente/processos"/>;
     return <PrazosProvider><TelasComMenu menu={<MenuDoEscritorio/>}/></PrazosProvider>;

@@ -1,5 +1,5 @@
 import type {Page} from "@playwright/test";
-import {abrirComo, api, botao, campo, Conta, emailsDe, entrar, esperarEmail, expect, novaAdministracao, novoCliente, novoEmail, novoEscritorio, outroAparelho, recusarEmail, SENHA, test, titulo} from "./apoio";
+import {abrirComo, api, botao, campo, codigoDe, Conta, emailsDe, entrar, expect, novaAdministracao, novoCliente, novoEmail, novoEscritorio, outroAparelho, outroCodigo, recusarEmail, SENHA, test, titulo} from "./apoio";
 
 const COMPUTADOR = {width: 1440, height: 1000};
 const CELULAR = {width: 412, height: 900};
@@ -12,14 +12,6 @@ async function pedirTroca(page: Page, email: string, senha = SENHA) {
     await botao(page, "Enviar código").click();
 }
 
-/** O código que chegou no e-mail novo. */
-async function codigoDe(email: string, quantos = 1): Promise<string> {
-    const codigo = /\b\d{6}\b/.exec((await esperarEmail(email, quantos)).texto)?.[0];
-    if (!codigo) throw new Error("e-mail sem código");
-    return codigo;
-}
-
-const outro = (codigo: string) => (codigo === "111111" ? "222222" : "111111");
 const eu = (conta: Conta) => api("GET", "/me", conta.token);
 
 test("trocar a senha confere os campos, tira os outros aparelhos e mantém este", async ({page, browser}) => {
@@ -93,7 +85,7 @@ for (const [onde, viewport] of [["no computador", COMPUTADOR], ["no celular", CE
         await botao(page, "Digitar o código").click();
         await botao(page, "Confirmar e-mail").click();
         await expect(page.getByText("Digite os 6 números do código.")).toBeVisible();
-        await campo(page, "Código").fill(outro(codigo));
+        await campo(page, "Código").fill(outroCodigo(codigo));
         await botao(page, "Confirmar e-mail").click();
         await expect(page.getByText(/Código errado ou vencido/)).toBeVisible();
         // Como quem cola do e-mail, com espaços junto.

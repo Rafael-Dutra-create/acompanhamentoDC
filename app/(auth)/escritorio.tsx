@@ -7,6 +7,7 @@ import {TelaEntrada} from "@/src/componentes/TelaEntrada";
 import {Botao, Campo, Texto} from "@/src/componentes/ui";
 import {useSessao} from "@/src/contexto/Sessao";
 import {ErroApi} from "@/src/servicos/api";
+import {enviarCodigo} from "@/src/servicos/conta";
 import {cadastrarEscritorio, EscritorioCriado} from "@/src/servicos/escritorio";
 import {cores, fontes, MarcaId, marcas} from "@/src/tema";
 import {useLargo} from "@/src/utils/useLargo";
@@ -110,6 +111,8 @@ export default function CadastroEscritorio() {
                     telefone: dados.celular.trim(), oab: dados.oab.trim(),
                 },
             });
+            // Se o envio falhar, a tela de confirmação oferece enviar de novo.
+            if (conta.user?.email_confirmado === false) await enviarCodigo(conta.token).catch(() => undefined);
             setCriado(conta);
             // A senha não precisa continuar na memória.
             setDados((d) => ({...d, senha: "", confirmacao: ""}));
@@ -236,6 +239,7 @@ export default function CadastroEscritorio() {
                 <>
                     <Ionicons name="checkmark-circle" size={56} color={cores.sucesso}/>
                     <Texto tipo="titulo">Tudo certo, {criado.escritorio.nome} já pode usar</Texto>
+                    {criado.user?.email_confirmado === false && <Texto>Antes de entrar, você só precisa confirmar seu e-mail, {dados.email.trim()}, com um código.</Texto>}
                     <Texto>Seu teste grátis dura 14 dias, com até 30 processos ativos. Não pedimos cartão.</Texto>
                     <Texto>Você pode escolher um plano quando quiser. Os dias de teste que sobrarem não se perdem.</Texto>
                 </>

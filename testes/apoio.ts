@@ -86,6 +86,15 @@ export function linkDo(email: Email): string {
     return link;
 }
 
+/** O código que chegou por e-mail. */
+export async function codigoDe(email: string, quantos = 1): Promise<string> {
+    const codigo = /\b\d{6}\b/.exec((await esperarEmail(email, quantos)).texto)?.[0];
+    if (!codigo) throw new Error("e-mail sem código");
+    return codigo;
+}
+
+export const outroCodigo = (codigo: string) => (codigo === "111111" ? "222222" : "111111");
+
 /** Só para o que o app não faz, como passar o tempo. Os valores vêm do próprio teste. */
 export async function sql(comando: string): Promise<string> {
     const {stdout} = await promisify(execFile)("psql", ["-v", "ON_ERROR_STOP=1", "-qAtc", comando]);
@@ -122,7 +131,17 @@ export function novoCnpj(): string {
     return d.join("");
 }
 
+/** Poupa os testes de outros assuntos da tela do código. */
+const confirmar = (email: string) => sql(`UPDATE users SET email_confirmado_em = NOW() WHERE email = '${email}'`);
+
 export async function novoEscritorio(nome = "Lima Advogados"): Promise<Escritorio> {
+    const e = await escritorioSemConfirmar(nome);
+    await confirmar(e.email);
+    return e;
+}
+
+/** Como fica logo após o cadastro: falta confirmar o e-mail, e nenhum código foi enviado. */
+export async function escritorioSemConfirmar(nome = "Lima Advogados"): Promise<Escritorio> {
     const email = novoEmail("ana");
     const emailDocumentos = novoEmail("documentos");
     const r = await api("POST", "/cadastro/escritorio", undefined, {
@@ -160,6 +179,7 @@ export async function novoMembro(e: Escritorio, papel: "admin" | "advogado" | "a
 export async function novaAdministracao(): Promise<Conta> {
     const email = novoEmail("sistema");
     const conta = await novaConta("Sônia Reis", email);
+    await confirmar(email);
     await sql(`UPDATE users SET admin_plataforma = TRUE WHERE email = '${email}'`);
     return {email, nome: "Sônia Reis", token: conta.token, refresh_token: conta.refresh_token};
 }

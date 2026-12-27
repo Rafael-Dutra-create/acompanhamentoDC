@@ -6,7 +6,7 @@ import {useSessao} from "@/src/contexto/Sessao";
 
 export default function SistemaLayout() {
     const {estado, daAdministracao, saiu} = useSessao();
-    if (estado === "carregando" || estado === "falhou") return <EsperaSessao/>;
+    if (estado !== "dentro" && estado !== "fora") return <EsperaSessao/>;
     if (estado === "fora") return <IrParaEntrar saiu={saiu}/>;
     if (!daAdministracao) return <Redirect href="/"/>;
     return <TelasComMenu menu={<MenuDoSistema/>}/>;

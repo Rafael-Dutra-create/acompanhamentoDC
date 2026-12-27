@@ -32,7 +32,9 @@ export interface Usuario {
     id: number;
     nome: string;
     email: string;
-    /** E-mail novo, à espera do código de confirmação. */
+    /** A conta nova só funciona depois que a pessoa prova que o e-mail é dela. */
+    emailConfirmado: boolean;
+    /** Para onde foi o código que falta digitar: o e-mail novo, ou o da própria conta se ela é nova. */
     emailPendente: string | null;
     celular: string | null;
 }
