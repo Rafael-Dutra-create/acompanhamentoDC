@@ -15,7 +15,7 @@ test("cliente recebe o convite, cria a conta e acompanha o processo", async ({pa
     await doCliente.goto(linkDo(await esperarEmail(email)));
     await expect(doCliente.getByText(email)).toBeVisible();
     await campo(doCliente, "Nome completo").fill("Bruno Alves");
-    await campo(doCliente, "Celular").fill("(21) 95555-0202");
+    await campo(doCliente, "Celular (opcional)").fill("(21) 95555-0202");
     await campo(doCliente, "Crie uma senha").fill(SENHA);
     await campo(doCliente, "Repita a senha").fill(SENHA);
     await botao(doCliente, "Criar conta").click();

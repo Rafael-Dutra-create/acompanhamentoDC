@@ -18,7 +18,7 @@ test("a pessoa convidada entra na equipe, muda de papel e perde o acesso ao ser 
     await caio.goto(linkDo(await esperarEmail(email)));
     await expect(caio.getByText("Seu papel: Assistente")).toBeVisible();
     await campo(caio, "Nome completo").fill("Caio Prado");
-    await campo(caio, "Celular").fill("(21) 95555-0303");
+    await campo(caio, "Celular (opcional)").fill("(21) 95555-0303");
     await campo(caio, "Crie uma senha").fill(SENHA);
     await campo(caio, "Repita a senha").fill(SENHA);
     await botao(caio, "Criar conta").click();
@@ -90,7 +90,7 @@ test("convite cancelado ou vencido não abre conta", async ({page, browser}) => 
     await caio.goto(link);
     await expect(caio.getByText(/convite (não encontrado|já foi usado ou expirou)/i)).toBeVisible();
     await campo(caio, "Nome completo").fill("Caio Prado");
-    await campo(caio, "Celular").fill("(21) 95555-0303");
+    await campo(caio, "Celular (opcional)").fill("(21) 95555-0303");
     await campo(caio, "Crie uma senha").fill(SENHA);
     await campo(caio, "Repita a senha").fill(SENHA);
     await botao(caio, "Criar conta").click();

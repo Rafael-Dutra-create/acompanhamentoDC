@@ -22,7 +22,8 @@ const lerCodigo = (texto: string) => /(?:^|\/)([\w-]{43})\/?$/.exec(texto.trim()
 function validar(dados: Dados): Partial<Dados> {
     const erros: Partial<Dados> = {};
     if (dados.nome.trim().length < 3) erros.nome = "Digite seu nome completo.";
-    if (dados.celular.replace(/\D/g, "").length < 10) erros.celular = "Digite o celular com DDD.";
+    const digitos = dados.celular.replace(/\D/g, "").length;
+    if (digitos > 0 && digitos < 10) erros.celular = "Digite o celular com DDD.";
     if (dados.senha.length < 8) erros.senha = "Use pelo menos 8 caracteres.";
     if (dados.confirmacao !== dados.senha) erros.confirmacao = "As senhas não são iguais.";
     return erros;
@@ -69,7 +70,7 @@ export default function Register() {
     const abrirConta = async (email: string) => {
         if (temConta) return login(email, dados.senha);
         try {
-            return await criarConta({name: dados.nome.trim(), email, password: dados.senha, telefone: dados.celular.trim()});
+            return await criarConta({name: dados.nome.trim(), email, password: dados.senha, telefone: /\d/.test(dados.celular) ? dados.celular.trim() : ""});
         } catch (e) {
             if (!(e instanceof ErroApi) || e.codigo !== "email_ja_cadastrado") throw e;
         }
@@ -137,7 +138,7 @@ export default function Register() {
                     <Texto tipo="forte">{convite.email}</Texto>
                 </View>
             )}
-            {!temConta && <Campo rotulo="Celular" placeholder="(21) 95555-0100" keyboardType="phone-pad" autoComplete="tel" {...campo("celular")}/>}
+            {!temConta && <Campo rotulo="Celular (opcional)" placeholder="(21) 95555-0100" keyboardType="phone-pad" autoComplete="tel" {...campo("celular")}/>}
             <Campo
                 rotulo={temConta ? "Sua senha" : "Crie uma senha"} placeholder={temConta ? undefined : "Pelo menos 8 caracteres"}
                 secureTextEntry autoComplete={temConta ? "current-password" : "new-password"} {...campo("senha")}
