@@ -79,6 +79,42 @@ test("foto chega e abre do outro lado", async ({page, browser}) => {
     await botao(page, "Fechar foto").click();
 });
 
+test("as telas só falam com o site e a API, e sair não deixa nada no navegador", async ({page}) => {
+    const e = await novoEscritorio();
+    const cliente = await novoCliente(e);
+    const {id} = await novoProcesso(e, cliente.id);
+    const servidores = new Set<string>();
+    page.on("request", (r) => {
+        const {protocol, hostname} = new URL(r.url());
+        if (protocol.startsWith("http")) servidores.add(hostname);
+    });
+    page.on("websocket", (s) => servidores.add(new URL(s.url()).hostname));
+
+    await page.goto("/login");
+    await expect(botao(page, "Entrar")).toBeVisible();
+    await abrirComo(page, cliente, `/cliente/conversa?processo=${id}`);
+    await escrever(page, "Texto que não pode sobrar.");
+    await botao(page, "Enviar foto ou arquivo").click();
+    const [seletor] = await Promise.all([page.waitForEvent("filechooser"), botao(page, "Galeria").click()]);
+    await seletor.setFiles({name: "foto.png", mimeType: "image/png", buffer: png(40, 30)});
+    await expect(botao(page, "Abrir foto")).toBeVisible();
+    await page.goto("/cliente/processos");
+    await expect(page.getByText("Reclamação trabalhista").first()).toBeVisible();
+
+    const guardado = () => page.evaluate(async () => ({
+        local: Object.keys(localStorage), aba: Object.keys(sessionStorage), cookies: document.cookie,
+        bancos: (await indexedDB.databases()).map((b) => b.name), caches: "caches" in window ? await caches.keys() : [],
+    }));
+    const vazio = {aba: [], cookies: "", bancos: [], caches: []};
+    expect(await guardado()).toEqual({...vazio, local: ["acompanhamentodc.sessao"]});
+    await page.goto("/cliente/perfil");
+    await botao(page, "Sair").click();
+    await expect(botao(page, "Entrar")).toBeVisible();
+    expect(await guardado()).toEqual({...vazio, local: []});
+    // O site da tela de testes e a API.
+    expect([...servidores].filter((s) => s !== new URL(page.url()).hostname && s !== "api")).toEqual([]);
+});
+
 test("áudio gravado chega e toca do outro lado", async ({page, browser}) => {
     const doCliente = await conversar(page, browser);
     await botao(doCliente, "Gravar áudio").click();
