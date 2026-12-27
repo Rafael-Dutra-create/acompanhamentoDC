@@ -43,10 +43,11 @@ const DO_SISTEMA: Item[] = [
     {titulo: "Início", icone: "home-outline", rota: "/sistema", telas: ["sistema"]},
     {titulo: "Escritórios", icone: "business-outline", rota: "/sistema/escritorios", telas: ["escritorios", "escritorio"]},
     {titulo: "Contas", icone: "people-outline", rota: "/sistema/contas", telas: ["contas"]},
+    {titulo: "Cadastro", icone: "mail-outline", rota: "/sistema/cadastro", telas: ["cadastro"]},
 ];
 
 /** Telas que ficam sempre abertas embaixo das outras. */
-const RAIZES = ["/advogado", "/advogado/calendario", "/advogado/clientes", "/advogado/escritorio", "/cliente/processos", "/sistema", "/sistema/escritorios", "/sistema/contas"];
+const RAIZES = ["/advogado", "/advogado/calendario", "/advogado/clientes", "/advogado/escritorio", "/cliente/processos", "/sistema", "/sistema/escritorios", "/sistema/contas", "/sistema/cadastro"];
 
 /** A parte do endereço que diz em que tela a pessoa está. */
 function telaDe(caminho: string): string {

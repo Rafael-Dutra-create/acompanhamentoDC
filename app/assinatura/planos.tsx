@@ -1,5 +1,5 @@
 import {Ionicons} from "@expo/vector-icons";
-import {router} from "expo-router";
+import {Redirect, router} from "expo-router";
 import {useState} from "react";
 import {Pressable, StyleSheet, View} from "react-native";
 import {CartaoOpcao, Colunas, Faixa, Secao} from "@/src/componentes/largas";
@@ -35,6 +35,7 @@ export default function Planos() {
     if (!dados) return <TelaAssinatura titulo="Planos" tela={tela}/>;
     const {assinatura: a, planos, escritorio} = dados;
     const id = escritorio.escritorio_id;
+    if (a.cortesia) return <Redirect href={{pathname: "/assinatura", params: {escritorio: String(id)}}}/>;
     const anoCorrendo = a.ciclo === "anual" && a.situacao === "ativo" && !horaDeRenovar(a);
     const ciclo: Ciclo = anoCorrendo ? "anual" : cicloEscolhido ?? (a.ciclo === "anual" ? "anual" : "mensal");
     const anual = ciclo === "anual";

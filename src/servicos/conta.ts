@@ -144,7 +144,8 @@ export async function listarTudo<T>(rota: string): Promise<T[]> {
 export const login = (email: string, password: string) =>
     chamarApi<Tokens>("POST", "/auth/login", {corpo: {email: email.trim(), password}});
 
-export const criarConta = (dados: {name: string; email: string; password: string; telefone: string}) =>
+/** `convite`: o código do link. Com o cadastro fechado, só ele permite criar a conta. */
+export const criarConta = (dados: {name: string; email: string; password: string; telefone: string; convite?: string}) =>
     chamarApi<Tokens>("POST", "/auth/register", {corpo: dados});
 
 /** A API responde igual quando o e-mail não tem conta. */

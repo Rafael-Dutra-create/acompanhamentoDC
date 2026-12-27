@@ -12,6 +12,7 @@ import {Botao, Campo, Cartao, Coluna, Iniciais, Texto} from "@/src/componentes/u
 import {useEquipe} from "@/src/contexto/Equipe";
 import {useSessao} from "@/src/contexto/Sessao";
 import {mensagemDeErro} from "@/src/servicos/api";
+import {buscarAssinatura} from "@/src/servicos/escritorio";
 import {buscarEscritorio, listarMembros, mudarEscritorio, PAPEIS} from "@/src/servicos/equipe";
 import {areas, cores, marcas} from "@/src/tema";
 import {useDados} from "@/src/utils/useDados";
@@ -70,8 +71,12 @@ function Estreito() {
     const {cor, suave} = marcas[escritorio.marca];
     const admin = escritorio.papel === "admin";
     const buscar = useCallback(async () => {
-        const [dados, membros] = await Promise.all([buscarEscritorio(escritorio.id), listarMembros(escritorio.id)]);
-        return {id: escritorio.id, dados, membros};
+        const [dados, membros, cortesia] = await Promise.all([
+            buscarEscritorio(escritorio.id), listarMembros(escritorio.id),
+            // Só muda uma frase: uma falha aqui não derruba a tela.
+            buscarAssinatura(escritorio.id).then((a) => a.cortesia, () => false),
+        ]);
+        return {id: escritorio.id, dados, membros, cortesia};
     }, [escritorio.id]);
     const {dados, erro, recarregar} = useDados(buscar);
     // Ao trocar de escritório, não mostra os dados do anterior enquanto os novos não chegam.
@@ -114,7 +119,7 @@ function Estreito() {
                         {admin && (
                             <Linha titulo="Marca do escritório" apoio={`Cor ${marcas[escritorio.marca].nome}`} inicio={<View style={[estilos.cor, {backgroundColor: cor}]}/>} onPress={() => router.push("/advogado/marca")}/>
                         )}
-                        <Linha titulo="Assinatura" apoio="Plano e pagamento" onPress={() => router.push({pathname: "/assinatura", params: {escritorio: escritorio.id}})}/>
+                        <Linha titulo="Assinatura" apoio={!atual ? "" : atual.cortesia ? "Cortesia, sem cobrança" : "Plano e pagamento"} onPress={() => router.push({pathname: "/assinatura", params: {escritorio: escritorio.id}})}/>
                     </Cartao>
                     {atual && (
                         <Cartao style={{gap: 4}}>

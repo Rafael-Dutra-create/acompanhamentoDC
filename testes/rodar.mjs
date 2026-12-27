@@ -76,7 +76,9 @@ async function api() {
 
 async function telas() {
     const relatorio = resolve(resultado, "telas.json");
-    const {codigo: saida} = await rodar("telas", ...compose("run", "--rm", "telas", ...filtros), true);
+    // Com filtro, não roda o resto antes. Se houver mais de um arquivo, vai um teste por vez: um deles pode fechar o cadastro.
+    const semEspera = filtros.length ? ["--no-deps", ...(filtros.length > 1 ? ["--workers=1"] : [])] : [];
+    const {codigo: saida} = await rodar("telas", ...compose("run", "--rm", "telas", ...filtros, ...semEspera), true);
     if (!existsSync(relatorio)) return ["Testes das telas", false, "não chegaram a rodar"];
     const {expected, unexpected, skipped, flaky} = JSON.parse(readFileSync(relatorio, "utf8")).stats;
     return ["Testes das telas", saida === 0 && expected > 0 && skipped === 0, `${expected} passaram, ${unexpected + flaky} falharam, ${skipped} pulados`];

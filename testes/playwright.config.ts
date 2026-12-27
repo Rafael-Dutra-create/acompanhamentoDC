@@ -2,6 +2,12 @@ import {defineConfig} from "@playwright/test";
 
 export default defineConfig({
     testDir: ".",
+    globalSetup: "./abrir-cadastro.ts",
+    // Fechar o cadastro vale para o sistema inteiro: esses testes esperam os outros acabarem.
+    projects: [
+        {name: "telas", testIgnore: "fechado.spec.ts"},
+        {name: "fechado", testMatch: "fechado.spec.ts", dependencies: ["telas"], fullyParallel: false},
+    ],
     outputDir: "resultado/falhas",
     fullyParallel: true,
     forbidOnly: true,

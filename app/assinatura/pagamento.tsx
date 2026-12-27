@@ -1,5 +1,5 @@
 import {Ionicons} from "@expo/vector-icons";
-import {router} from "expo-router";
+import {Redirect, router} from "expo-router";
 import {useEffect, useState} from "react";
 import {ActivityIndicator, Linking} from "react-native";
 import {PagarComPix} from "@/src/componentes/PagarComPix";
@@ -71,6 +71,7 @@ export default function Pagamento() {
 
     if (!dados || !estado) return <TelaAssinatura titulo="Pagamento" tela={tela}/>;
     const {assinatura: a, planos, escritorio} = dados;
+    if (a.cortesia) return <Redirect href={{pathname: "/assinatura", params: {escritorio: String(id)}}}/>;
     const c = pagamentoPendente(a);
     const link = c?.link ?? a.checkout_link;
     const nome = (codigo?: string | null) => planos.find((p) => p.codigo === codigo)?.nome;

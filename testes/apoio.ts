@@ -219,3 +219,42 @@ export async function entrar(page: Page, perfil: "Sou cliente" | "Sou do escrit�
     await campo(page, "Senha").fill(senha);
     await botao(page, "Entrar").click();
 }
+
+// ------------------------------------------------------------------- Cadastro
+
+/** A chave do sistema inteiro. Só fechado.spec.ts fecha. */
+export const mudarCadastro = async (aberto: boolean) => {
+    await sql(`UPDATE configuracoes SET cadastro_aberto = ${aberto}`);
+    expect(await api("GET", "/cadastro")).toEqual({aberto});
+};
+
+/** O link que a administração do sistema mandou por e-mail para alguém criar um escritório. */
+export async function convidarEscritorio(adm: Conta, email: string, cortesia = false): Promise<{id: number; link: string}> {
+    const antes = (await emailsDe(email)).length;
+    const {id} = await api("POST", "/plataforma/convites", adm.token, {email, cortesia});
+    return {id, link: linkDo(await esperarEmail(email, antes + 1))};
+}
+
+/** O primeiro passo do cadastro, até o acesso. */
+export async function dadosDoEscritorio(page: Page, nome: string) {
+    await campo(page, "Nome do escritório").fill(nome);
+    await campo(page, "CNPJ ou CPF").fill(novoCnpj());
+    await campo(page, "Telefone").fill("(21) 3555-0100");
+    await campo(page, "E-mail para receber documentos").fill(novoEmail("documentos"));
+    await botao(page, "Continuar").click();
+    await expect(titulo(page, "Seu acesso")).toBeVisible();
+}
+
+/** Os outros passos, para quem ainda não tem conta. */
+export async function acessoNovo(page: Page, nome: string) {
+    await campo(page, "Nome completo").fill(nome);
+    await campo(page, "Celular").fill("(21) 95555-0101");
+    await campo(page, "Crie uma senha").fill(SENHA);
+    await campo(page, "Repita a senha").fill(SENHA);
+    await botao(page, "Continuar").click();
+}
+
+export async function escolherCorECriar(page: Page) {
+    await page.getByRole("radiogroup", {name: "Cor do escritório"}).getByRole("radio").first().click();
+    await botao(page, "Criar escritório").click();
+}

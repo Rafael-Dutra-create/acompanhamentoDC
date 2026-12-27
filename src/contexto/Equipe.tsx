@@ -14,6 +14,7 @@ interface Equipe {
 }
 
 const Contexto = createContext<Equipe | null>(null);
+const Trocar = createContext<(id: number) => void>(() => undefined);
 
 /** Fica por fora de todas as telas, para o escritório em uso ser o mesmo no painel e na assinatura. */
 export function EquipeProvider({children}: {children: ReactNode}) {
@@ -22,7 +23,7 @@ export function EquipeProvider({children}: {children: ReactNode}) {
     const [previa, mostrarPrevia] = useState<Previa | null>(null);
     const escritorio = equipe.find((e) => e.id === id) ?? equipe.at(0);
     const valor = useMemo(() => escritorio && {escritorio, trocar, previa, mostrarPrevia}, [escritorio, previa]);
-    return <Contexto.Provider value={valor ?? null}>{children}</Contexto.Provider>;
+    return <Trocar.Provider value={trocar}><Contexto.Provider value={valor ?? null}>{children}</Contexto.Provider></Trocar.Provider>;
 }
 
 /** Só nas telas de quem trabalha em algum escritório. */
@@ -31,6 +32,9 @@ export function useEquipe(): Equipe {
     if (!equipe) throw new Error("useEquipe só serve para quem trabalha em algum escritório");
     return equipe;
 }
+
+/** Para quem ainda não está em nenhum e acabou de criar o seu. */
+export const useTrocarEscritorio = () => useContext(Trocar);
 
 /** Cor do escritório em uso. O cliente não tem um. */
 export const useMarcaDaEquipe = () => useContext(Contexto)?.escritorio.marca;

@@ -3,6 +3,7 @@ import {StatusBar} from "expo-status-bar";
 import {useState} from "react";
 import {KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
+import {useCadastroAberto} from "@/src/componentes/AcessoPorConvite";
 import {ArtePastas} from "@/src/componentes/ArtePastas";
 import {lerDestino} from "@/src/componentes/IrParaEntrar";
 import {RodapeLegal} from "@/src/componentes/legal";
@@ -32,6 +33,7 @@ export default function Login() {
     const [senha, setSenha] = useState("");
     const [erro, setErro] = useState("");
     const [ocupado, setOcupado] = useState(false);
+    const aberto = useCadastroAberto();
 
     const handleLogin = async () => {
         if (!email.trim() || !senha) {
@@ -59,7 +61,8 @@ export default function Login() {
         setOcupado(false);
     };
 
-    const outra = perfil === "cliente"
+    // Só depois que a API diz que o cadastro está aberto.
+    const outra = !aberto ? undefined : perfil === "cliente"
         ? {texto: "Recebi um convite do escritório", onPress: () => router.push("/(auth)/register")}
         : {texto: "Cadastrar meu escritório", onPress: () => router.push("/(auth)/escritorio")};
     const esqueci = (
@@ -67,6 +70,7 @@ export default function Login() {
             <Text style={estilos.conviteTexto}>Esqueci a senha</Text>
         </Pressable>
     );
+    const porConvite = aberto === false && <Texto style={estilos.porConvite}>Acesso apenas por convite</Texto>;
     const campos = (
         <>
             <View accessibilityRole="radiogroup" accessibilityLabel="Tipo de acesso" style={estilos.perfis}>
@@ -98,6 +102,7 @@ export default function Login() {
                 <Texto tipo="titulo">Entrar</Texto>
                 {campos}
                 {esqueci}
+                {porConvite}
                 <RodapeLegal/>
             </EntradaLarga>
         );
@@ -118,9 +123,11 @@ export default function Login() {
                     {campos}
                     <View>
                         {esqueci}
-                        <Pressable accessibilityRole="link" onPress={outra.onPress} style={estilos.convite}>
-                            <Text style={estilos.conviteTexto}>{outra.texto}</Text>
-                        </Pressable>
+                        {outra ? (
+                            <Pressable accessibilityRole="link" onPress={outra.onPress} style={estilos.convite}>
+                                <Text style={estilos.conviteTexto}>{outra.texto}</Text>
+                            </Pressable>
+                        ) : <View style={estilos.convite}>{porConvite}</View>}
                         <RodapeLegal/>
                     </View>
                 </Coluna>
@@ -138,5 +145,6 @@ const estilos = StyleSheet.create({
     perfil: {flex: 1, minHeight: 44, borderRadius: 11, alignItems: "center", justifyContent: "center"},
     perfilTexto: {fontFamily: fontes.semi, fontSize: 15, color: cores.tinta},
     convite: {minHeight: 44, alignItems: "center", justifyContent: "center"},
+    porConvite: {textAlign: "center", color: cores.cinza},
     conviteTexto: {fontFamily: fontes.semi, fontSize: 16, color: marcaPadrao.cor},
 });

@@ -9,6 +9,7 @@ const ABAS: {nome: string; titulo: string; icone: Icone}[] = [
     {nome: "index", titulo: "Início", icone: "home-outline"},
     {nome: "escritorios", titulo: "Escritórios", icone: "business-outline"},
     {nome: "contas", titulo: "Contas", icone: "people-outline"},
+    {nome: "cadastro", titulo: "Cadastro", icone: "mail-outline"},
 ];
 
 export default function AbasDoSistema() {

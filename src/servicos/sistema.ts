@@ -82,3 +82,22 @@ export const decisoesDoAssinante = async (id: number) => (await listarTudo<Decis
 
 export const mudarConta = (id: number, ativo: boolean, motivo: string) =>
     chamarLogado<ContaDoSistema>("PATCH", `/plataforma/usuarios/${id}`, {ativo, motivo});
+
+/** Convite para criar um escritório. */
+export interface ConviteDoSistema {
+    id: number;
+    email: string;
+    cortesia: boolean;
+    situacao: "esperando" | "aceito" | "vencido";
+    expira_em: string;
+    created_at: string;
+}
+/** `email_enviado` falso: o convite existe, mas o e-mail não saiu. */
+type ConviteFeito = ConviteDoSistema & {email_enviado: boolean};
+
+const CONVITES = "/plataforma/convites";
+export const buscarCadastro = () => chamarLogado<{aberto: boolean}>("GET", "/plataforma/cadastro");
+export const mudarCadastro = (aberto: boolean) => chamarLogado<{aberto: boolean}>("PATCH", "/plataforma/cadastro", {aberto});
+export const convidarEscritorio = (email: string, cortesia: boolean) => chamarLogado<ConviteFeito>("POST", CONVITES, {email, cortesia});
+export const reenviarConvite = (id: number) => chamarLogado<ConviteFeito>("POST", `${CONVITES}/${id}/reenviar`);
+export const cancelarConviteDoSistema = (id: number) => chamarLogado<void>("DELETE", `${CONVITES}/${id}`);

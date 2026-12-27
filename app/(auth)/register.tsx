@@ -1,7 +1,8 @@
 import {Ionicons} from "@expo/vector-icons";
 import {router, useLocalSearchParams} from "expo-router";
-import {useEffect, useState} from "react";
+import {useEffect, useState, useSyncExternalStore} from "react";
 import {StyleSheet, Text, View} from "react-native";
+import {AcessoPorConvite, Carregando, useCadastroAberto} from "@/src/componentes/AcessoPorConvite";
 import {AvisoLegal} from "@/src/componentes/legal";
 import {LogoEscritorio} from "@/src/componentes/LogoEscritorio";
 import {TelaEntrada} from "@/src/componentes/TelaEntrada";
@@ -30,7 +31,19 @@ function validar(dados: Dados): Partial<Dados> {
     return erros;
 }
 
+const semAviso = () => () => undefined;
+
+/** Com convite no endereço, abre sempre. Sem ele, só com o cadastro aberto. */
 export default function Register() {
+    const {convite} = useLocalSearchParams<{convite?: string}>();
+    const aberto = useCadastroAberto();
+    // A página publicada é montada sem o endereço.
+    const abriu = useSyncExternalStore(semAviso, () => true, () => false);
+    if (abriu && (convite || aberto)) return <Formulario/>;
+    return abriu && aberto === false ? <AcessoPorConvite/> : <Carregando/>;
+}
+
+function Formulario() {
     const {entrar} = useSessao();
     const {convite: doLink} = useLocalSearchParams<{convite?: string}>();
     const [dados, setDados] = useState({...VAZIO, codigo: doLink ?? ""});
@@ -71,7 +84,7 @@ export default function Register() {
     const abrirConta = async (email: string) => {
         if (temConta) return login(email, dados.senha);
         try {
-            return await criarConta({name: dados.nome.trim(), email, password: dados.senha, telefone: /\d/.test(dados.celular) ? dados.celular.trim() : ""});
+            return await criarConta({name: dados.nome.trim(), email, password: dados.senha, telefone: /\d/.test(dados.celular) ? dados.celular.trim() : "", convite: codigo});
         } catch (e) {
             if (!(e instanceof ErroApi) || e.codigo !== "email_ja_cadastrado") throw e;
         }

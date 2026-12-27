@@ -4,6 +4,8 @@ import {chamarApi} from "./api";
 import {chamarLogado, listarTudo} from "./conta";
 
 export interface CadastroEscritorio {
+    /** Do link que a administração do sistema mandou. Com o cadastro fechado, só ele permite criar. */
+    convite?: string;
     escritorio: {nome: string; documento: string; telefone: string; email_documentos: string; marca: MarcaId};
     responsavel: {name: string; email: string; password: string; telefone: string; oab: string};
 }
